@@ -33,6 +33,12 @@ known_crc32 = [
 seeds = "seeds/ghidra_funcs.txt"
 out_dir = "generated"
 strict = true
+# Mod instruction hooks.
+# sf1.enhancement.widescreen (src/sf1_widescreen.c): the world renderer's per-vertex off-screen bound store and
+# per-cell bound, the four origin-test compares, and the size test's x bounds (last line).
+mod_instruction_sites = ["0x800D41F8", "0x800D4234",
+                         "0x80077BDC", "0x800CF0C4", "0x800D18F0", "0x800D69B8",
+                         "0x800D598C", "0x800D5994"]
 
 [runtime]
 window_title = "SyphonFilter Recompiled"
@@ -51,6 +57,17 @@ overlay_region_floor = "0x13D000"
 [video]
 renderer = "opengl"
 aspect_ratio = "4:3"
+
+# Widescreen is selected by the sf1.enhancement.widescreen package (launcher: Mods > Widescreen > Aspect ratio);
+# 4:3 stays the original game. The GTE-activity game-mode detector keeps menus, briefings and FMV at 4:3.
+[widescreen]
+gte_game_mode = true
+
+# Character renderers (0x800D1FD0, 0x800D272C): small triangles are kept only while |SX| of their first vertex < 195
+# (slti at,t6,0xc3); widened so characters in the revealed side areas are drawn. The world renderer's per-vertex
+# bound has no immediate (it is computed per call), so it is a hook in src/sf1_widescreen.c.
+[widescreen.cull]
+slti_sites = ["0x800D1FD0", "0x800D272C"]
 
 [controller]
 default_mode = "digital"
