@@ -2,7 +2,7 @@
 # Review before shipping. Runtime quirks / overlay seeds still need hand work.
 
 [game]
-name = "Syphon Filter"
+name = "SyphonFilter"
 id = "SCUS-94240"
 players = 1
 exe = "disc/SCUS_942.40"
@@ -35,7 +35,7 @@ out_dir = "generated"
 strict = true
 
 [runtime]
-window_title = "Syphon Filter Recompiled"
+window_title = "SyphonFilter Recompiled"
 memcard_dir = "saves"
 overlay_cache = true
 
