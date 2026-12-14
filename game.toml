@@ -38,6 +38,15 @@ strict = true
 window_title = "SyphonFilter Recompiled"
 memcard_dir = "saves"
 overlay_cache = true
+# The overlay arena is a zero-filled hole inside the boot EXE text image (text ends 0x801C7000). The
+# startup code at 0x800E3DA4 zeroes BSS 0x80116628..0x8013D630 and hands 0x8013D630 to the heap init;
+# the loader (0x80015A00) puts MENU/MOVIE at 0x8013D630, TITLE and the mission overlays at 0x80146630
+# and INIT at 0x8014C0A8. With the default floor (text end 0x1C7000) that code is classed as EXE text,
+# fails the text guard and runs interpreted. Measured 2026-12-14 (title + attract demo, 18,000 frames,
+# cold overlay cache): interpreted dispatches HLE 497k -> 148k, LLE 391k -> 149k; HLE and cold LLE
+# boots both pass. 0x10000 (the Syphon Filter 2/3 value, for their self-modifying EXE code) gave the
+# same counts: no EXE text code ran interpreted at either floor, so the arena base is enough here.
+overlay_region_floor = "0x13D000"
 
 [video]
 renderer = "opengl"
