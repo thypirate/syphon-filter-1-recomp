@@ -35,10 +35,16 @@ out_dir = "generated"
 strict = true
 # Mod instruction hooks.
 # sf1.enhancement.widescreen (src/sf1_widescreen.c): the world renderer's per-vertex off-screen bound store and
-# per-cell bound, the four origin-test compares, and the size test's x bounds (last line).
+# per-cell bound, the four origin-test compares, and the size test's x bounds.
+# sf1.enhancement.near-clip (src/sf1_near_clip.c): the world renderer's flag-sum drop, facing branch, packet links,
+# size-test call and no-split branches; the subdividers' sub-quad links; the object renderer's triangle store.
 mod_instruction_sites = ["0x800D41F8", "0x800D4234",
                          "0x80077BDC", "0x800CF0C4", "0x800D18F0", "0x800D69B8",
-                         "0x800D598C", "0x800D5994"]
+                         "0x800D598C", "0x800D5994",
+                         "0x800D4BAC", "0x800D4C4C", "0x800D4D04", "0x800D4E34", "0x800D4E64",
+                         "0x800D4F68", "0x800D4F70", "0x800D4F98",
+                         "0x800D663C", "0x800D66E4", "0x800D678C", "0x800D683C", "0x800D74AC", "0x800D7554",
+                         "0x800CF334"]
 
 [runtime]
 window_title = "SyphonFilter Recompiled"
