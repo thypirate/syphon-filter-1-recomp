@@ -1,0 +1,349 @@
+{
+  "schema": "psxrecomp AOT methods v1",
+  "game_id": "SCUS-94240",
+  "static_output": "generated/overlays_static.c",
+  "disc_hashes": {
+    "sha1": "1bc8bba772e04014e7363c9423e6e031a2fda02b"
+  },
+  "cross_image_call_roots": true,
+  "bios_resident": true,
+  "checks": [
+    {
+      "method": "words",
+      "file": "SCUS_942.40",
+      "file_offset": "0x800",
+      "base": "0x80010000",
+      "values": {
+        "0x80014edc": "0x3c048001",
+        "0x80014ee0": "0x2484005c",
+        "0x80014ee4": "0x3c058015",
+        "0x80014ee8": "0x24a5c0a8",
+        "0x80014eec": "0x0c005680",
+        "0x80014ef0": "0x00003021",
+        "0x80015f24": "0x3c048001",
+        "0x80015f28": "0x24840090",
+        "0x80015f2c": "0x3c058014",
+        "0x80015f30": "0x24a56630",
+        "0x80015f34": "0x0c005680",
+        "0x80015f38": "0x24060001",
+        "0x80015bb4": "0x3c058014",
+        "0x80015bb8": "0x24a5d630",
+        "0x80015bbc": "0x0c005680",
+        "0x80015c50": "0x3c058014",
+        "0x80015c54": "0x24a5d630",
+        "0x80015c6c": "0x0c020983",
+        "0x80015a88": "0x3c058014",
+        "0x80015a8c": "0x24a5d630",
+        "0x80015ad8": "0x3c108014",
+        "0x80015adc": "0x26106630",
+        "0x80015b0c": "0x3c058014",
+        "0x80015b10": "0x24a5d630",
+        "0x80015b18": "0x0c031b92",
+        "0x80015fa0": "0x3c048011",
+        "0x80015fa4": "0x24845ca8",
+        "0x80015fc4": "0x0c00573c"
+      }
+    },
+    {
+      "method": "pointer_strings",
+      "file": "SCUS_942.40",
+      "file_offset": "0x800",
+      "base": "0x80010000",
+      "table": "0x80102d1c",
+      "strings": [
+        "SUBWAY",
+        "SUBWAY2",
+        "SUBWAY3",
+        "PARK",
+        "PARK2",
+        "MUSEUM",
+        "MUSEUM2",
+        "BASEEXT",
+        "BUNKER",
+        "CHOPPER",
+        "BASEEXT2",
+        "CHURCH",
+        "CHURCH2",
+        "CATACOMB",
+        "WHOUSE",
+        "WHOUSE2",
+        "INWHOUSE",
+        "CAVE",
+        "CAVE2",
+        "SILO",
+        "TRANSTUN"
+      ]
+    },
+    {
+      "method": "words",
+      "file": "BIN/INIT.OVL",
+      "base": "0x8014C0A8",
+      "values": {
+        "0x8014c8a8": "0x3c018015",
+        "0x8014c8b0": "0x8c2645f4",
+        "0x8014c8b4": "0x3c058015",
+        "0x8014c8b8": "0x24a5c22c",
+        "0x8014c8c8": "0x3c058014",
+        "0x8014c8cc": "0x24a56630",
+        "0x8014c8d0": "0x0c005680",
+        "0x8014c8d4": "0x24060001",
+        "0x8014d950": "0x3c018015",
+        "0x8014d958": "0x8c2645f4",
+        "0x8014d95c": "0x3c058015",
+        "0x8014d960": "0x24a5c22c",
+        "0x8014d970": "0x3c058014",
+        "0x8014d974": "0x24a56630",
+        "0x8014d978": "0x0c005680",
+        "0x8014d97c": "0x24060001"
+      }
+    },
+    {
+      "method": "pointer_strings",
+      "file": "BIN/INIT.OVL",
+      "base": "0x8014C0A8",
+      "table": "0x801545f4",
+      "strings": [
+        "SUBWAY",
+        "SUBWAY2",
+        "SUBWAY3",
+        "PARK",
+        "PARK2",
+        "MUSEUM",
+        "MUSEUM2",
+        "BASEEXT",
+        "BASEEXT",
+        "CHOPPER",
+        "BASEEXT",
+        "LEVSPEC",
+        "LEVSPEC",
+        "CATACOMB",
+        "WHOUSE",
+        "WHOUSE",
+        "WHOUSE",
+        "CAVE",
+        "CAVE",
+        "CAVE",
+        "SUBWAY"
+      ]
+    }
+  ],
+  "images": [
+    {
+      "method": "fixed_address_files",
+      "files": [
+        "BIN/INIT.OVL"
+      ],
+      "load_addr": "0x8014C0A8",
+      "allow_missing": true,
+      "entries": [
+        "0x8014c94c",
+        "0x8014d7ac",
+        "0x8014e1b8",
+        "0x8014edbc",
+        "0x8014ee38",
+        "0x8014f04c",
+        "0x8014f344",
+        "0x8014f400",
+        "0x8014f444",
+        "0x8014f5cc",
+        "0x8014f6d0",
+        "0x8014f818",
+        "0x8014fa84",
+        "0x8014fca0",
+        "0x8014fd78",
+        "0x80150148",
+        "0x801502f0",
+        "0x8015037c",
+        "0x80150c64",
+        "0x80150e9c",
+        "0x8015389c",
+        "0x80153d88"
+      ],
+      "note": "Loaded by 0x80015A00 (mode 0, read in place) from boot 0x80014EEC, dest lui/addiu 0x80014EE4/E8. Entries: the 22 fixed-address jal targets from boot code into INIT (each a prologue or the word after jr ra in INIT)."
+    },
+    {
+      "method": "fixed_address_files",
+      "files": [
+        "BIN/TITLE.OVL"
+      ],
+      "load_addr": "0x80146630",
+      "allow_missing": true,
+      "entries": [
+        "0x80146de8",
+        "0x80149cf4",
+        "0x8014a430"
+      ],
+      "note": "Loaded by 0x80015A00 mode 1 (read to staging 0x8013D630, copy to dest) from boot 0x80015F34, dest 0x80015F2C/30. Shares the level slot. Entries: fixed-address jal from boot code (prologue in TITLE; 0x80149CF4 is the state 4 handler)."
+    },
+    {
+      "method": "fixed_address_files",
+      "files": [
+        "BIN/MOVIE.OVL"
+      ],
+      "load_addr": "0x8013D630",
+      "allow_missing": true,
+      "entries": [
+        "0x8013e258",
+        "0x8013e27c",
+        "0x8013e28c",
+        "0x8013e578",
+        "0x8013e8f4",
+        "0x8013f4e0"
+      ],
+      "note": "Loaded to the staging slot by 0x80015B68 -> 0x80015A00 (dest 0x80015BB4/B8) from boot 0x80014E70, 0x80015F44, 0x800165FC. Entries: fixed-address jal from boot code (prologue in MOVIE only)."
+    },
+    {
+      "method": "fixed_address_files",
+      "files": [
+        "BIN/MENU.OVL"
+      ],
+      "load_addr": "0x8013D630",
+      "allow_missing": true,
+      "entries": [
+        "0x80145acc"
+      ],
+      "note": "Name 'MENU' (0x80115CA8) -> 0x80015CF0 (boot 0x80015FC4) -> '%s.OVL' -> async read by 0x80015BEC to the staging slot (dest 0x80015C50/54). Entry 0x80145ACC: fixed-address jal from boot (state 7 handler)."
+    },
+    {
+      "method": "fixed_address_files",
+      "files": [
+        "BIN/SUBWAY.OVL"
+      ],
+      "load_addr": "0x80146630",
+      "allow_missing": true,
+      "note": "Level overlay for SUBWAY, TRANSTUN (no FOG): INIT names it by level index (table 0x801545F4), builds '%s.OVL' and loads it with 0x80015A00 mode 1 to the level slot (INIT 0x8014C8D0 and 0x8014D978, dest lui/addiu 0x8014C8C8/CC, 0x8014D970/74). Byte match in RAM observed 2026-12-14 in every level that uses it (0.86-1.00)."
+    },
+    {
+      "method": "fixed_address_files",
+      "files": [
+        "BIN/SUBWAY2.OVL"
+      ],
+      "load_addr": "0x80146630",
+      "allow_missing": true,
+      "note": "Level overlay for SUBWAY2: INIT names it by level index (table 0x801545F4), builds '%s.OVL' and loads it with 0x80015A00 mode 1 to the level slot (INIT 0x8014C8D0 and 0x8014D978, dest lui/addiu 0x8014C8C8/CC, 0x8014D970/74). Byte match in RAM observed 2026-12-14 in every level that uses it (0.86-1.00)."
+    },
+    {
+      "method": "fixed_address_files",
+      "files": [
+        "BIN/SUBWAY3.OVL"
+      ],
+      "load_addr": "0x80146630",
+      "allow_missing": true,
+      "note": "Level overlay for SUBWAY3: INIT names it by level index (table 0x801545F4), builds '%s.OVL' and loads it with 0x80015A00 mode 1 to the level slot (INIT 0x8014C8D0 and 0x8014D978, dest lui/addiu 0x8014C8C8/CC, 0x8014D970/74). Byte match in RAM observed 2026-12-14 in every level that uses it (0.86-1.00)."
+    },
+    {
+      "method": "fixed_address_files",
+      "files": [
+        "BIN/PARK.OVL"
+      ],
+      "load_addr": "0x80146630",
+      "allow_missing": true,
+      "entries": [
+        "0x80148804"
+      ],
+      "note": "Level overlay for PARK: INIT names it by level index (table 0x801545F4), builds '%s.OVL' and loads it with 0x80015A00 mode 1 to the level slot (INIT 0x8014C8D0 and 0x8014D978, dest lui/addiu 0x8014C8C8/CC, 0x8014D970/74). Byte match in RAM observed 2026-12-14 in every level that uses it (0.86-1.00). Entries: fixed-address jal from boot code, gated by level or object type."
+    },
+    {
+      "method": "fixed_address_files",
+      "files": [
+        "BIN/PARK2.OVL"
+      ],
+      "load_addr": "0x80146630",
+      "allow_missing": true,
+      "entries": [
+        "0x801468d8",
+        "0x80146958",
+        "0x80146a5c"
+      ],
+      "note": "Level overlay for PARK2: INIT names it by level index (table 0x801545F4), builds '%s.OVL' and loads it with 0x80015A00 mode 1 to the level slot (INIT 0x8014C8D0 and 0x8014D978, dest lui/addiu 0x8014C8C8/CC, 0x8014D970/74). Byte match in RAM observed 2026-12-14 in every level that uses it (0.86-1.00). Entries: fixed-address jal from boot code, gated by level or object type."
+    },
+    {
+      "method": "fixed_address_files",
+      "files": [
+        "BIN/MUSEUM.OVL"
+      ],
+      "load_addr": "0x80146630",
+      "allow_missing": true,
+      "note": "Level overlay for MUSEUM: INIT names it by level index (table 0x801545F4), builds '%s.OVL' and loads it with 0x80015A00 mode 1 to the level slot (INIT 0x8014C8D0 and 0x8014D978, dest lui/addiu 0x8014C8C8/CC, 0x8014D970/74). Byte match in RAM observed 2026-12-14 in every level that uses it (0.86-1.00)."
+    },
+    {
+      "method": "fixed_address_files",
+      "files": [
+        "BIN/MUSEUM2.OVL"
+      ],
+      "load_addr": "0x80146630",
+      "allow_missing": true,
+      "note": "Level overlay for MUSEUM2: INIT names it by level index (table 0x801545F4), builds '%s.OVL' and loads it with 0x80015A00 mode 1 to the level slot (INIT 0x8014C8D0 and 0x8014D978, dest lui/addiu 0x8014C8C8/CC, 0x8014D970/74). Byte match in RAM observed 2026-12-14 in every level that uses it (0.86-1.00)."
+    },
+    {
+      "method": "fixed_address_files",
+      "files": [
+        "BIN/BASEEXT.OVL"
+      ],
+      "load_addr": "0x80146630",
+      "allow_missing": true,
+      "entries": [
+        "0x80148b58",
+        "0x80148bd4",
+        "0x8014ab64"
+      ],
+      "note": "Level overlay for BASEEXT, BUNKER, BASEEXT2: INIT names it by level index (table 0x801545F4), builds '%s.OVL' and loads it with 0x80015A00 mode 1 to the level slot (INIT 0x8014C8D0 and 0x8014D978, dest lui/addiu 0x8014C8C8/CC, 0x8014D970/74). Byte match in RAM observed 2026-12-14 in every level that uses it (0.86-1.00). Entries: fixed-address jal from boot code, gated by level or object type."
+    },
+    {
+      "method": "fixed_address_files",
+      "files": [
+        "BIN/CHOPPER.OVL"
+      ],
+      "load_addr": "0x80146630",
+      "allow_missing": true,
+      "entries": [
+        "0x80149ac0",
+        "0x8014ac70"
+      ],
+      "note": "Level overlay for CHOPPER: INIT names it by level index (table 0x801545F4), builds '%s.OVL' and loads it with 0x80015A00 mode 1 to the level slot (INIT 0x8014C8D0 and 0x8014D978, dest lui/addiu 0x8014C8C8/CC, 0x8014D970/74). Byte match in RAM observed 2026-12-14 in every level that uses it (0.86-1.00). Entries: fixed-address jal from boot code, gated by level or object type."
+    },
+    {
+      "method": "fixed_address_files",
+      "files": [
+        "BIN/LEVSPEC.OVL"
+      ],
+      "load_addr": "0x80146630",
+      "allow_missing": true,
+      "note": "Level overlay for CHURCH, CHURCH2: INIT names it by level index (table 0x801545F4), builds '%s.OVL' and loads it with 0x80015A00 mode 1 to the level slot (INIT 0x8014C8D0 and 0x8014D978, dest lui/addiu 0x8014C8C8/CC, 0x8014D970/74). Byte match in RAM observed 2026-12-14 in every level that uses it (0.86-1.00)."
+    },
+    {
+      "method": "fixed_address_files",
+      "files": [
+        "BIN/CATACOMB.OVL"
+      ],
+      "load_addr": "0x80146630",
+      "allow_missing": true,
+      "note": "Level overlay for CATACOMB: INIT names it by level index (table 0x801545F4), builds '%s.OVL' and loads it with 0x80015A00 mode 1 to the level slot (INIT 0x8014C8D0 and 0x8014D978, dest lui/addiu 0x8014C8C8/CC, 0x8014D970/74). Byte match in RAM observed 2026-12-14 in every level that uses it (0.86-1.00)."
+    },
+    {
+      "method": "fixed_address_files",
+      "files": [
+        "BIN/WHOUSE.OVL"
+      ],
+      "load_addr": "0x80146630",
+      "allow_missing": true,
+      "note": "Level overlay for WHOUSE, WHOUSE2, INWHOUSE: INIT names it by level index (table 0x801545F4), builds '%s.OVL' and loads it with 0x80015A00 mode 1 to the level slot (INIT 0x8014C8D0 and 0x8014D978, dest lui/addiu 0x8014C8C8/CC, 0x8014D970/74). Byte match in RAM observed 2026-12-14 in every level that uses it (0.86-1.00)."
+    },
+    {
+      "method": "fixed_address_files",
+      "files": [
+        "BIN/CAVE.OVL"
+      ],
+      "load_addr": "0x80146630",
+      "allow_missing": true,
+      "entries": [
+        "0x80148588"
+      ],
+      "note": "Level overlay for CAVE, CAVE2, SILO: INIT names it by level index (table 0x801545F4), builds '%s.OVL' and loads it with 0x80015A00 mode 1 to the level slot (INIT 0x8014C8D0 and 0x8014D978, dest lui/addiu 0x8014C8C8/CC, 0x8014D970/74). Byte match in RAM observed 2026-12-14 in every level that uses it (0.86-1.00). Entries: fixed-address jal from boot code, gated by level or object type."
+    }
+  ],
+  "expected_records": 18,
+  "notes": [
+    "One disc (SCUS-94240, v1.1). Slots: staging 0x8013D630 (MENU, MOVIE), level 0x80146630 (TITLE and the 13 level overlays), INIT 0x8014C0A8. All slots sit inside the boot EXE text image (text ends 0x801C7000), so the images serve only with game.toml [runtime] overlay_region_floor = 0x13D000. TCACHE.OVL is data (no code) and is not declared. Every FOG .OVL member is byte-identical to the loose \\BIN\\ file, so the BIN files cover both sources."
+  ]
+}
