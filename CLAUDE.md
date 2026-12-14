@@ -70,9 +70,24 @@ build-win/SyphonFilter_Recompiled.exe
 
 ## Savestates of every level
 
-Not made yet. Every Syphon Filter port gets a savestate library of all levels (first gameplay frame of each
-mission, checked in a fresh process) for testing every fix and feature; the SF2 port's
-`scripts/make_level_saves.py` is the model. Savestates only load on the build that made them.
+Every Syphon Filter port gets a savestate library of all levels for testing every fix and feature.
+`scripts/make_level_saves.py` makes SF1's: a save on the first gameplay frame of each of the 20 campaign levels
+(SUBWAY to SILO; TRANSTUN has no level pack), each checked in a fresh process. Built 2026-12-14 in
+`analysis/levelsaves/library` (local, never committed): `set1` = levels 0-10 in file slots 01-11, `set2` =
+levels 11-19 in slots 00-08, screenshots in `shots/`. UI slot = file slot + 1.
+
+```bash
+python -I scripts/make_level_saves.py --exe <build copy>/SyphonFilter_Recompiled.exe [--levels 0 3] [--verify-only]
+```
+
+- Savestates only load on a build with the same recompiled code: make the set again after code or hook changes.
+- Level pick: the level halfword `0x80130C88` has one writer, `set_level` (`0x80014D24`). The script puts a
+  sentinel there at the title, pauses the guest when New Game writes it (`PSX_X_DEBUG_PAUSE=1`), writes the
+  target level and resumes.
+- First gameplay frame: game state `0x80115c78` is 0 and the HUD-position word `0x8011BC98` has left
+  `0x04000400`, the off-screen value it holds through briefings and in-engine cutscenes (which also run in state 0).
+- Verify judges the HUD at +10 and +120 frames, then only checks that the game runs to +600 frames without a
+  freeze: an idle player fails PARK2, WHOUSE and CAVE before +600, which hides the HUD.
 
 ## Testing against the original
 
