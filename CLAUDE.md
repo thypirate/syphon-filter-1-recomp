@@ -19,7 +19,8 @@ root-level submodule on the user's fork `thypirate/psxrecomp`, branch `feat/inpu
 launcher) on the fork `thypirate/recomp-ui`, branch `feat/smaa`.
 
 Status: phase 0. The first build boots to the title and the attract demo, with both the HLE BIOS path and a full
-LLE boot through SCPH-1001; the overlay region floor is set. No features yet. Next steps: `plan.md` (local) and the
+LLE boot through SCPH-1001; the overlay region floor is set; the Beetle reference runs the same disc. No features
+yet. Next steps: `plan.md` (local) and the
 newest "Session handoff" in `scratchpad.md` (local).
 
 ## Windows build (primary)
@@ -77,9 +78,33 @@ mission, checked in a fresh process) for testing every fix and feature; the SF2 
 
 `psx-beetle` (Beetle PSX standalone with the framework's hook patches) runs the same disc with the same JSON debug
 protocol. Beetle picks its BIOS by filename: SCPH-1001 must be copied as `analysis/oracle/bios/scph5501.bin`, or it
-silently boots OpenBIOS. Beetle ignores `quit`. Don't share input between the two processes in lockstep, and don't
-fall back to another emulator. The Windows build recipe is in the SF2 port's `scratchpad.md` ("psx-beetle on
-Windows"); not yet set up for SF1.
+silently boots OpenBIOS. Beetle ignores `quit`, so stop the process you started. Don't share input between the two
+processes in lockstep, and don't fall back to another emulator.
+
+psx-beetle on Windows (since 2026-12-14): `psxrecomp/beetle-psx` is a junction to the checkout shared with the SF2
+and SF3 ports, `D:/workspace/beetle-psx` (5759277b + the hook patches, `libmednafen_psx.a` built with
+`make platform=mingw_x86_64 STATIC_LINKING=1 HAVE_LIGHTREC=0`). Don't rebuild or edit that checkout from here: the
+other ports use it. Make the junction in a new checkout or worktree with
+`New-Item -ItemType Junction -Path psxrecomp/beetle-psx -Target D:/workspace/beetle-psx` (`beetle-psx` is ignored
+by the framework's `.gitignore`). Build the oracle with the pack:
+
+```bash
+source ~/.local/share/retcomm/toolchains/cmake-clang-v1/latest/env.sh
+cmake -S psxrecomp/runtime -B psxrecomp/runtime/build-win-beetle -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DPSX_DEBUG_TOOLS=ON -DPSX_EXECUTION_PROFILE=ENHANCED -DBUILD_TESTING=OFF -DPSX_RECOMP_UI=OFF
+cmake --build psxrecomp/runtime/build-win-beetle --target psx-beetle
+psxrecomp/runtime/build-win-beetle/psx-beetle.exe analysis/oracle/bios/scph5501.bin \
+  --disc "disc/Syphon Filter (v1.1).cue" --port 4601
+```
+
+- Run it without a window with `SDL_VIDEODRIVER=dummy` **and** `SDL_RENDER_DRIVER=software`; without the second it
+  fails at start (`SDL_CreateRenderer failed`) and exits. Mute it with `SDL_AUDIO_DRIVER=dummy` (SDL3) and
+  `SDL_AUDIODRIVER=dummy` (SDL2), and block pads with the variables above.
+- Beetle reports its frame in `ping` (no `frame` command) and runs at real-time pace. It has `read_ram`,
+  `screenshot` (`path`), `press`/`set_input`, `get_registers` and the `wtrace_*` traces.
+- Pass absolute paths when another program launches it; a relative exe path failed from a Git Bash launch.
+- Checked 2026-12-14: Beetle boots the disc to the title (game-state word 4 at frame ~1830), the same title value
+  as the native build.
 
 ## Prior work
 
