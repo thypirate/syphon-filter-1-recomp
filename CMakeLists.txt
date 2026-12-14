@@ -65,6 +65,7 @@ psxrecomp_add_game_runtime(psx-runtime
     # Static overlay shard that `generate` builds from aot/overlays.json (linked only when present).
     GAME_OVERLAY_STATIC_C "${CMAKE_CURRENT_SOURCE_DIR}/generated/overlays_static.c"
     EXTRAS_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/sf1_widescreen.c"
+                   "${CMAKE_CURRENT_SOURCE_DIR}/src/sf1_near_clip.c"
     # CODEGEN_SETUP_SOURCES — add with recomp-ui / wizard later
 )
 
