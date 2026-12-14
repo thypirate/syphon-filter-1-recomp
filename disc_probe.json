@@ -1,0 +1,31 @@
+{
+  "cue_path": "D:\\workspace\\_sf1-scaffold-tmp\\syphon-filter-1-recomp\\disc\\Syphon Filter (v1.1).cue",
+  "cue_name": "Syphon Filter (v1.1).cue",
+  "bin_name": "Syphon Filter (v1.1).bin",
+  "track_count": 1,
+  "data_track_size": 733506480,
+  "data_track_md5": "32f334b31515d485e225d892b400f114",
+  "data_track_sha1": "1bc8bba772e04014e7363c9423e6e031a2fda02b",
+  "data_track_crc32": "3e270096",
+  "boot_exe": "SCUS_942.40",
+  "serial": "SCUS-94240",
+  "serial_exe": "SCUS_942.40",
+  "volume_id": "SCUS94240",
+  "display_name": "Syphon Filter",
+  "load_address": "0x80010000",
+  "entry_pc": "0x800E3DA4",
+  "text_size": "0x001B7000",
+  "stack_base": "0x801FFFF0",
+  "require_cue": true,
+  "required_disc_fp": "839ecc269f04847cb622e85814396f1be87c250cbd44217cbc2a94ae930a1a3f",
+  "boot_exe_sha256": "bac292061ad5bc718ce137ef5b43d3d7e9b1b65248fb0d52229f328ccfe4ab4e",
+  "seed_count": 1757,
+  "warnings": [
+    "cue has only 1 TRACK \u2014 Track-01-only dumps fail multi-track netplay/catalog gates; prefer a full Redump cue."
+  ],
+  "notes": [
+    "entry_pc/load_address/text_size/stack_base taken from PS-X EXE header.",
+    "seeds are first-pass boot-EXE JAL targets (+ entry); expect to grow as overlays / runtime paths are discovered.",
+    "required_disc_fp is psxrecomp-toc-v1 (matches runtime DiscIdentity)."
+  ]
+}

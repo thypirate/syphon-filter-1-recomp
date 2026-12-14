@@ -1,0 +1,54 @@
+# Autofilled by tools/new_project_layout/probe_disc.py from your legal dump.
+# Review before shipping. Runtime quirks / overlay seeds still need hand work.
+
+[game]
+name = "Syphon Filter"
+id = "SCUS-94240"
+players = 1
+exe = "disc/SCUS_942.40"
+disc = "disc/Syphon Filter (v1.1).cue"
+load_address = "0x80010000"
+entry_pc = "0x800E3DA4"
+text_size = "0x001B7000"
+stack_base = "0x801FFFF0"
+
+# Digests are for data Track 01 (first BINARY FILE / TRACK 01).
+[prepare_disc]
+out_dir = "disc"
+bin_name = "Syphon Filter (v1.1).bin"
+cue_name = "Syphon Filter (v1.1).cue"
+boot_exe = "SCUS_942.40"
+known_sizes = [733506480]
+known_md5 = [
+  "32f334b31515d485e225d892b400f114",
+]
+known_sha1 = [
+  "1bc8bba772e04014e7363c9423e6e031a2fda02b",
+]
+known_crc32 = [
+  "3e270096",
+]
+
+[recompiler]
+seeds = "seeds/ghidra_funcs.txt"
+out_dir = "generated"
+strict = true
+
+[runtime]
+window_title = "Syphon Filter Recompiled"
+memcard_dir = "saves"
+overlay_cache = true
+
+[video]
+renderer = "opengl"
+aspect_ratio = "4:3"
+
+[controller]
+default_mode = "digital"
+
+# Online mount gate: digests + track count + optional TOC fingerprint
+# (see docs/NETPLAY.md).
+[netplay]
+require_cue = true
+required_tracks = 1
+required_disc_fp = "839ecc269f04847cb622e85814396f1be87c250cbd44217cbc2a94ae930a1a3f"
