@@ -188,9 +188,13 @@
         "0x8013e28c",
         "0x8013e578",
         "0x8013e8f4",
-        "0x8013f4e0"
+        "0x8013f4e0",
+        "0x80140e60"
       ],
-      "note": "Loaded to the staging slot by 0x80015B68 -> 0x80015A00 (dest 0x80015BB4/B8) from boot 0x80014E70, 0x80015F44, 0x800165FC. Entries: fixed-address jal from boot code (prologue in MOVIE only)."
+      "note": "Loaded to the staging slot by 0x80015B68 -> 0x80015A00 (dest 0x80015BB4/B8) from boot 0x80014E70, 0x80015F44, 0x800165FC. Entries: fixed-address jal from boot code (prologue in MOVIE only). 0x80140E60: BIOS A(0xAC) call stub, jal from MOVIE 0x8013F964 (card state machine 0x8013F860); no static variant without this entry, interpreted on every New Game (2 entries, observed 2026-12-14). 0x8013F954: dispatch PC inside 0x8013F860 (after `sw v0,0(s0)`, s0 = record at 0x80142A94+16n on a code page); observed as an interpreted dispatch on every New Game (ra 0x80140F98).",
+      "dispatch_entries": [
+        "0x8013f954"
+      ]
     },
     {
       "method": "fixed_address_files",
