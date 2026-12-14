@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Syphon Filter
+Exec=SyphonFilter_Recompiled
+Icon=syphonfilter
+Categories=Game;
+Terminal=false
