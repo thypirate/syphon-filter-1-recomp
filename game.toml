@@ -72,6 +72,13 @@ overlay_region_floor = "0x13D000"
 [video]
 renderer = "opengl"
 aspect_ratio = "4:3"
+# Sub-pixel geometry (PGXP) and perspective-correct textures, as in the Syphon Filter 2 and 3 ports: walls and floors
+# stop wobbling and textures stop swimming. Needs the PGXP build flavour (CMakeLists.txt). Measured 2026-12-15 (600
+# vblanks after a level save, 16:9, near clip on): precise triangles SUBWAY 6.6% -> 98.8%, MUSEUM 4.7% -> 98.4%,
+# CHURCH 3.1% -> 99.1%, mixed (crack-prone) 5-30% -> 0; guest writes identical on vs off in every frame (900 per level).
+# PGXP CPU mode stays off: +0.3% precise but ~200 mixed triangles per scene.
+geometry_correction = true
+perspective_texturing = true
 # Smooth Motion (sf1.enhancement.smooth-motion) presents at every vblank: vsync off, the runtime's wall-clock pacer
 # keeps the 60 Hz cadence (as in the SF2 and SF3 ports). Measured 2026-12-14 (hidden window, 16:9, near clip on,
 # Smooth on, 300 vblanks after a level save; SUBWAY / MUSEUM / CHURCH2): vsync on 55.6-55.8 vblanks/s with the
