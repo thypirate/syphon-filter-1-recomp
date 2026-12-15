@@ -9,8 +9,7 @@ Static recompilation of **Syphon Filter** (USA v1.1, SCUS-94240) built on
 > not included. A BIOS dump of your own console is recommended; without one the free OpenBIOS is used.
 
 <p align="center">
-  <img src="assets/syphon-filter_front.jpg" alt="Syphon Filter cover art" width="512"><br>
-  <sub>COVER ART © SONY INTERACTIVE ENTERTAINMENT LLC.</sub>
+  <img src="assets/psxrecomp.png" alt="The port's app icon" width="256">
 </p>
 
 # Status
@@ -78,7 +77,7 @@ syphon-filter-1-recomp/
 ├── seeds/, codegen_setup.*        recompiler inputs (function entry points)
 ├── catalog_identity.json, disc_probe.json, .recomp.json   disc identity from the scaffold's probe
 ├── mods/preloaded/                option packages, one per feature (Mods page in the launcher)
-├── assets/                        the app icon and the README cover
+├── assets/                        the app icon
 ├── packaging/                     release recipe and player instructions
 ├── scripts/                       packaging scripts
 ├── tools/                         symbol sync, app icon build (tools/icon, see assets/ICON_SOURCE.md)
