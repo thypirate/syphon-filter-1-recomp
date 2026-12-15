@@ -93,7 +93,17 @@ gte_game_mode = true
 slti_sites = ["0x800D1FD0", "0x800D272C"]
 
 [controller]
-default_mode = "digital"
+# Analog, locked, as in Syphon Filter 2 and 3: the emulated DualShock powers on digital like a real one (Analog LED
+# off) and the game never switches it, so the left stick did nothing (checked 2026-12-15, SUBWAY and MUSEUM level
+# saves: stick held full up for 90 vblanks gave the same picture as no input; D-pad Up moved the player).
+# Analog from power-on needs the framework's hardware VBlank period (psxrecomp 11de0196): with the old round 60 Hz
+# frame, Timer 2 (2 per frame) phase-locked against VBlank and the pad was never read again after the boot probe,
+# so the title ignored every button.
+default_mode = "analog"
+lock_mode = true
+# 20% radial deadzone (raw SDL units, 32767 = full tilt) for the D-pad fold and the analog sticks alike, as in
+# Syphon Filter 2 and 3: the runtime's 10% default lets a worn stick that rests just off centre walk the player.
+deadzone = 6554
 
 # Online mount gate: digests + track count + optional TOC fingerprint
 # (see docs/NETPLAY.md).
