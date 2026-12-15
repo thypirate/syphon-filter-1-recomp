@@ -56,8 +56,23 @@ You need:
 - **Recommended: an SCPH-1001 BIOS** dumped from your own console. Without one, the bundled
   [OpenBIOS](https://github.com/grumpycoders/pcsx-redux) (a free PS1 BIOS) is used.
 
-There is no release yet. Releases will be **build kits**, not the game: the source plus a launcher that builds the
-game on your computer from your own disc. A kit holds no game code, disc data or Sony BIOS.
+- Windows 10 or later (64-bit) and about 3 GB of free disk space. Linux and macOS kits exist but are untested for
+  this game.
+
+There is no release yet. Releases will be **build kits** on the [Releases](../../releases) page (on Windows,
+`SyphonFilter-vX.Y.Z-windows-x64-build-kit.zip`). A kit is not the game: it is the source plus a launcher that builds
+the game on your computer from your own disc. A kit holds no game code, disc data or Sony BIOS.
+
+1. Extract the kit to a short folder, such as `C:\SF1`.
+2. Double-click **`SyphonFilter.exe`**. The first time, it downloads the build tools once (about 200 MB, with their
+   own Python).
+3. Press **Browse** and pick your disc's `.cue` file. A BIOS is optional.
+4. Press **Generate & rebuild**. It checks the disc and builds the game in a few minutes, then starts it.
+5. To play again, double-click `SyphonFilter.exe`.
+
+A disc that is not the expected dump stops the build and changes nothing. `Build_From_Disc.cmd` in the kit does the
+same build from a console window (it needs Python, or uses the one the setup installed). `BUILD_FROM_DISC.txt` in
+the kit has the details, and the Linux and macOS steps.
 
 # Build from source
 
@@ -93,8 +108,11 @@ syphon-filter-1-recomp/
 ├── catalog_identity.json, disc_probe.json, .recomp.json   disc identity from the scaffold's probe
 ├── mods/preloaded/                option packages, one per feature (Mods page in the launcher)
 ├── assets/                        the app icon and the README screenshot
-├── packaging/                     release recipe and player instructions
-├── scripts/                       packaging scripts
+├── packaging/                     release recipe, kit scripts and player instructions
+├── scripts/                       release, kit and test scripts (version, packaging, exe audit, boot test)
+├── docs/RELEASING.md              how a release is made and checked
+├── CHANGELOG.md                   changes for players, by release
+├── .github/, .githooks/           release workflows and the pre-push test-build hook
 ├── tools/                         symbol sync, app icon build (tools/icon, see assets/ICON_SOURCE.md)
 ├── psxrecomp/                     the framework (submodule: thypirate/psxrecomp fork)
 ├── recomp-ui/                     the launcher (submodule: thypirate/recomp-ui fork)

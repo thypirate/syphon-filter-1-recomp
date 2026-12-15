@@ -6,6 +6,8 @@
 /build-*/
 /out/
 /.happypath/
+# Windows build kit's compiler cache (scripts/build_kit_cache.sh); a player's build also writes there.
+/kit-cache/
 
 # generated/ is NOT committed in this repo (see "Project policy" at the end).
 # psxrecomp_cli.py work areas (overlay toolchain download, static overlay

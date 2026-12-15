@@ -139,8 +139,12 @@ added lighting, shadows or skyboxes (they break the "same feel, no new effects" 
   `codegen_setup.*`, `CMakeLists.txt`: title config, scaffold-generated; edit by hand as evidence comes in.
 - `generated/` (gitignored): recompiled game C, produced locally from the player's own disc. Never committed,
   never hand-edited.
-- `packaging/`: release recipe and player texts (scaffold defaults until the release work).
-- `scripts/`: this project's tools. `psxrecomp/tools/` has the framework's tools; use those, don't reimplement.
+- `packaging/`: release recipe (`release.toml`), kit scripts and player texts (`kit/`, `windows/`, `release/`).
+- `scripts/`: this project's tools: version, release zip, build kits, kit cache, setup launcher, exe audit, release
+  asset check, boot smoke test, level saves. `psxrecomp/tools/` has the framework's tools; use those, don't
+  reimplement.
+- `docs/RELEASING.md`: how a release is made, tested locally and published (build kits only, no prebuilt exe).
+  `CHANGELOG.md` lists changes for players. `build-win-tools/venv` (local) holds numpy for the exe audit.
 
 ## Rules
 

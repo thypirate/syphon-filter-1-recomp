@@ -56,8 +56,8 @@ exec bash "${PACKAGER}" \
   --build-dir "${BUILD_DIR}" \
   --artifact "${ARTIFACT_TAG}" \
   --zip-prefix syphonfilter \
-  --exe-name Syphon_Filter \
-  --display-name "Syphon Filter" \
+  --exe-name SyphonFilter_Recompiled \
+  --display-name "SyphonFilter Recompiled" \
   --recompiler-build "${RECOMPILER_BUILD}" \
   --version-env RELEASE_VERSION \
   --disc-hint "your legally owned Syphon Filter disc" \
