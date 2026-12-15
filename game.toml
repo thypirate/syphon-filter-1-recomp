@@ -90,6 +90,26 @@ perspective_texturing = true
 # is already the runtime default (off changed nothing: 54.7-55.8); low_latency_input measured neutral on pacing and
 # its latency effect was not measured, so neither is set here. PSX_VSYNC=1 restores vsync for one run.
 vsync = "off"
+# "Smooth" is the default look, as in the Syphon Filter 2 and 3 ports: the same models and textures, sub-pixel
+# geometry (PGXP), perspective-correct textures, stable 3D texture filtering, fine dithering and the polish post
+# shader (light sharpening/colour on 3D pixels only; the build stages shaders/ next to game.toml).
+# These are only baselines: the launcher's Display and PGXP pages override each one per player (settings.toml).
+# Classic PS1 rendering = Texture filtering nearest, Dithering on, Post-effect "Off (original picture)", Movie
+# filtering nearest (env: PSX_TEXTURE_FILTER=0 PSX_DITHERING=1 PSX_POST_SHADER= PSX_FMV_FILTER=nearest).
+# Without vertex correction the 3D mask is empty, so use shaders/polish_all.pfx for the polish.
+# The PGXP depth buffer stays off here; it is a later step of its own (it needs the sky/backdrop draws found first,
+# as in SF2 and SF3).
+pgxp_depth_buffer = false
+texture_filtering = "stable"
+dithering = "fine"
+post_shader = "shaders/polish.pfx"
+# The launcher's Display page lists every shaders/*.pfx by its "# name:" line: Polish (default), Vivid, Cinematic,
+# Crisp, "Polish, every pixel" and "Off (original picture)". Each reads the `mask3d` input, so only 3D pixels change
+# and the HUD, menus, subtitles and movies keep the game's exact pixels. Bloom stays 0 (off), as in SF2 and SF3.
+# Enhanced cleans the movies and any MDEC still: deblocking on the 8x8 MDEC grid, 4:2:0 colour rebuilt with luma
+# guidance and an edge-aware upscale. Presentation only. Display > Image filtering > Movie filtering.
+fmv_filter = "enhanced"
+fmv_chroma_smoothing = false
 
 # Widescreen is selected by the sf1.enhancement.widescreen package (launcher: Mods > Widescreen > Aspect ratio);
 # 4:3 stays the original game. The GTE-activity game-mode detector keeps menus, briefings and FMV at 4:3.
