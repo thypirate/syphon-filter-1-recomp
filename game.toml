@@ -101,9 +101,13 @@ vsync = "off"
 # Classic PS1 rendering = Texture filtering nearest, Dithering on, Post-effect "Off (original picture)", Movie
 # filtering nearest (env: PSX_TEXTURE_FILTER=0 PSX_DITHERING=1 PSX_POST_SHADER= PSX_FMV_FILTER=nearest).
 # Without vertex correction the 3D mask is empty, so use shaders/polish_all.pfx for the polish.
-# The PGXP depth buffer stays off here; it is a later step of its own (it needs the sky/backdrop draws found first,
-# as in SF2 and SF3).
-pgxp_depth_buffer = false
+# The PGXP depth buffer is on, as in the SF2 and SF3 ports: the scene is sorted by real depth. SF1 draws its sky and
+# backdrop (world models of type 0xF0) first, into the far OT bucket, and close to the camera; with depth alone the
+# SUBWAY night sky covered the street's buildings (2026-12-15, 10-12% of the picture). src/sf1_scene.c marks the
+# backdrop's packets painter order at the world renderer's three link sites (mark_background_packet), so it is drawn
+# in the game's order and never depth tested. All 20 level saves: fixed build vs depth off differs by 0.0-0.9%
+# (animation timing only). Classic (no geometry correction) has no depth. PSX_PGXP_DEPTH=0 turns it off.
+pgxp_depth_buffer = true
 texture_filtering = "stable"
 dithering = "fine"
 post_shader = "shaders/polish.pfx"
