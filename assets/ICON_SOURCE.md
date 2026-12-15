@@ -8,13 +8,20 @@ artwork is used in it. The Syphon Filter 2 and 3 ports' icons are drawn by the s
   ticks and corner brackets), on a dark rounded square with a green glow, faint scan lines and a thin green rim.
 - **Sizes:** the `.ico` holds 16, 24, 32, 48, 64, 128 and 256 px. The 16 and 24 px images leave out the reticle and
   use a bigger, bolder numeral so it stays readable at that size; 32 px and up use the full emblem. `psxrecomp.png`
-  (window icon, AppImage icon and the README's picture) is the 512 px emblem, because linuxdeploy rejects larger
+  (window icon and AppImage icon) is the 512 px emblem, because linuxdeploy rejects larger
   AppImage icons. `psxrecomp.svg` wraps a 256 px emblem, since the artwork is raster.
 
 The repository holds no official logo, cover or box art: projects that ship them, in the repository or in a release,
 cannot be listed on recomp catalog sites. An earlier icon cut from the official logo and a README cover from the
 store page were removed for that reason. Syphon Filter is © Sony Interactive Entertainment LLC; this is an
 unofficial, noncommercial fan port with no affiliation with Sony or Bend Studio.
+
+## README screenshot
+
+`sf1-georgia-street-gameplay.jpg` is a frame of the recompiled port itself: the first level, Georgia Street
+(internal name SUBWAY), with the default look (16:9, 4x internal resolution), captured with the runtime's
+`present_shot` (the composed window output, 1280x720) 600 frames after loading that level's savestate from the
+level library. It is used only in the README.
 
 ## Launcher cover
 
