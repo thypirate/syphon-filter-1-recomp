@@ -8,6 +8,11 @@ Static recompilation of **Syphon Filter** (USA v1.1, SCUS-94240) built on
 > the disc is identified, but the game does not build or boot yet. You need your own copy of the game, which is
 > not included. A BIOS dump of your own console is recommended; without one the free OpenBIOS is used.
 
+<p align="center">
+  <img src="assets/syphon-filter_front.jpg" alt="Syphon Filter cover art" width="512"><br>
+  <sub>COVER ART © SONY INTERACTIVE ENTERTAINMENT LLC.</sub>
+</p>
+
 # Status
 
 - **Disc identified**: USA v1.1 (SCUS-94240). The build checks the dump's checksum and refuses other versions.
@@ -73,10 +78,10 @@ syphon-filter-1-recomp/
 ├── seeds/, codegen_setup.*        recompiler inputs (function entry points)
 ├── catalog_identity.json, disc_probe.json, .recomp.json   disc identity from the scaffold's probe
 ├── mods/preloaded/                option packages, one per feature (Mods page in the launcher)
-├── assets/                        the app icon
+├── assets/                        the app icon and the README cover
 ├── packaging/                     release recipe and player instructions
 ├── scripts/                       packaging scripts
-├── tools/                         symbol sync
+├── tools/                         symbol sync, app icon build (tools/icon, see assets/ICON_SOURCE.md)
 ├── psxrecomp/                     the framework (submodule: thypirate/psxrecomp fork)
 ├── recomp-ui/                     the launcher (submodule: thypirate/recomp-ui fork)
 └── VERSION                        base version
