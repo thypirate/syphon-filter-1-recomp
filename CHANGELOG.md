@@ -11,6 +11,8 @@ launcher.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-15
+
 ### Added
 
 - **Build kits.** Releases are kits that build the game on your computer from your own disc (USA v1.1,
