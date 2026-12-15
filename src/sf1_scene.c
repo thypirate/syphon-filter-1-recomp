@@ -34,7 +34,7 @@
  *               0x800D663C / 0x800D66E4 / 0x800D678C / 0x800D683C / 0x800D74AC / 0x800D7554 [SF2 0x8001F770 ...].
  *   Effect sprites: GsSortSprite 0x800E82B4 (override that declines; only caller 0x800C86DC) [0x800F4360], packet
  *               pointer [0x8012C8A0] [0x8013E6DC]. Their identity is off in SF1 (s_sprite_on below).
- * Not ported: SF2's background painter-order marks (PGXP depth buffer only; SF1 has no depth-buffer feature yet).
+ * Backdrop: painter-order marks at the three link sites for the PGXP depth buffer (mark_background_packet).
  * Screen-space primitives (the HUD, blob shadows, wall pieces the game clipped) have no tag: each pairs with the
  * same-looking primitive of the older frame in the same list, nearest within 48 px, and moves between the two.
  * Vertices of the 3D scene with no counterpart follow the screen motion of the interpolated vertices around them.
@@ -275,8 +275,27 @@ static void world_face(struct CPUState* cpu, uint32_t a) { /* 0x8001E60C: the fl
     (void)cache_get(cpu->gpr[T2], &s_face[2]);
     (void)cache_get(cpu->gpr[T9], &s_face[3]);
 }
-/* SF2's background painter-order marks (backdrop packets kept out of the PGXP depth buffer) are not ported: they act
- * only with the PGXP depth buffer on, which SF1 does not have yet. They come with that feature. */
+/* Background in painter order (the PGXP depth buffer). As in SF2, the world renderer keeps the model type's low byte
+ * in the scratchpad at 0x1F8003F7 (0x800D4100, sb t2,0x3f7(v1)) and, for type 0xF0 (the backdrop: sky, skyline,
+ * mountains), links every packet into the far OT bucket: triangles 0x1FF8 (0x800D4C70..0x800D4C88), quads 0x1FFC
+ * clamped to 0x1FF8 (0x800D4D68..0x800D4D8C). The backdrop is drawn first and close to the camera, so with whole-scene
+ * depth it would cover the level drawn after it: its corners are marked painter order (drawn in the game's order, no
+ * depth test or write). SF1 has no quad-half relink (see world_quad), so the three link sites are all. Registered with
+ * psx_game_register_pgxp_instruction, so the mark holds with Smooth Motion off. [SF2 sf2_scene.c, same scheme] */
+#define BACKGROUND_TYPE_BYTE 0x1F8003F7u
+static int background_mark_enabled(void) {
+    return gr_backend() == GR_BACKEND_OPENGL && gl_renderer_get_pgxp_depth();
+}
+static uint64_t s_bg_marked;
+/* 0x800D4D04 (triangle) / 0x800D4E34 / 0x800D4E64 (quads): sw s3,0(t0), packet s3 complete, t0 its OT entry. */
+static void mark_background_packet(const struct CPUState* cpu, uint32_t address) {
+    if (psx_mod_read_byte(BACKGROUND_TYPE_BYTE) != 0xF0u || cpu->gpr[T0] - cpu->gpr[S4] != 0x1FF8u) return;
+    const unsigned corners = (address & 0x1FFFFFFFu) == 0x0D4D04u ? 3 : 4;
+    const uint32_t packet = cpu->gpr[S3];
+    for (unsigned i = 0; i < corners; i++)
+        psx_mod_pgxp_mark_painter_order(packet + 8 + i * 12);
+    s_bg_marked++;
+}
 
 static void world_tri(struct CPUState* cpu, uint32_t a) { /* 0x8001E7D8: packet s3 complete */
     (void)a;
@@ -4735,6 +4754,9 @@ static int command(const char* args, char* reply, int cap) {
     }
     if (args && !strcmp(args, "shape")) /* flat pieces refused a partner of another shape */
         return snprintf(reply, (size_t)cap, "{\"shape_rejects\":%llu}", (unsigned long long)s_shape_rejects);
+    if (args && !strcmp(args, "bg")) /* backdrop packets marked painter order (depth buffer) */
+        return snprintf(reply, (size_t)cap, "{\"bg_marked\":%llu,\"on\":%d}", (unsigned long long)s_bg_marked,
+                        background_mark_enabled());
     if (args && !strncmp(args, "lc", 2) && (args[2] == '0' || args[2] == '1')) s_late_check = args[2] == '1';
     if (args && args[0] == 'f' && (args[1] == '0' || args[1] == '1') && !args[2]) s_field_on = args[1] == '1';
     if (args && args[0] == 'p' && (args[1] == '0' || args[1] == '1') && !args[2]) s_pair_on = args[1] == '1';
@@ -5312,6 +5334,9 @@ PSX_MOD_CONSTRUCTOR(sf1_register_scene) {
     (void)psx_mod_register_instruction_plugin(ID, 0x800D4D04u, 0xAD130000u, world_tri);   /* sw s3,(t0) */
     (void)psx_mod_register_instruction_plugin(ID, 0x800D4E34u, 0xAD130000u, world_quad);
     (void)psx_mod_register_instruction_plugin(ID, 0x800D4E64u, 0xAD130000u, world_quad);
+    (void)psx_game_register_pgxp_instruction(0x800D4D04u, 0xAD130000u, mark_background_packet, background_mark_enabled);
+    (void)psx_game_register_pgxp_instruction(0x800D4E34u, 0xAD130000u, mark_background_packet, background_mark_enabled);
+    (void)psx_game_register_pgxp_instruction(0x800D4E64u, 0xAD130000u, mark_background_packet, background_mark_enabled);
     (void)psx_mod_register_instruction_plugin(ID, 0x800D5AFCu, 0x0C0356D4u, sub_call);    /* jal 0x800D5B50 */
     (void)psx_mod_register_instruction_plugin(ID, 0x800D5B2Cu, 0x0C035C44u, sub_call);    /* jal 0x800D7110 */
     (void)psx_mod_register_instruction_plugin(ID, 0x800D663Cu, 0xACB30000u, sub_link);    /* sw s3,(a1) */
