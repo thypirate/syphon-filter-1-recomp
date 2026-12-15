@@ -1686,7 +1686,7 @@ static uint8_t* s_out_fix; /* per output triangle: vertices to move with the mot
 static PsxPresentationMaterial* s_out_mat;
 static int s_k, s_hold = 3, s_hold_count;
 static struct {
-    uint64_t calls, repeated, rendered, wide, near, fixed, kept, paired, pair_moved, no_pair, screen2d, wrong_area, area_slide, unsupported, render_failed, cut;
+    uint64_t calls, repeated, rendered, wide, near, fixed, kept, paired, pair_moved, no_pair, screen2d, wrong_area, area_slide, area_slide_drawn, unsupported, render_failed, cut;
     uint64_t post_busy; /* SF1: in-betweens not drawn because a record was being appended to (post_list) */
     uint64_t handoff_cuts;
     uint64_t verts, verts_lerped;
@@ -3811,6 +3811,30 @@ static uint32_t spin_emit_source(const Spin* spin, const Tri* anchor, const SubS
 
 /* Debug: time per phase of render_pair (mod_cmd sf1_scene ph: mean us per in-between since the last read). */
 #define PH(i) do { const uint64_t ph_now = now_ns(); s_ph[i] += ph_now - s_ph_t; s_ph_t = ph_now; } while (0)
+/* A letterbox bar slide (provider_draw): the scene's clip rows in this in-between (t1, t3, display region rows) stand
+ * in for the newer frame's own (n1, n3, area relative); fills (absolute VRAM) are placed at the newer frame's row in
+ * the region (y_fill); top is the region's first drawable row. */
+static struct { int on, y_fill, n1, n3, t1, t3, top; } s_slide;
+/* The clip rows (area relative) most of a frame's projected scene triangles carry: the draw area the scene used. */
+static int main_clip(const Rec* r, int* c1, int* c3) {
+    int k1[4], k3[4], cnt[4], nk = 0;
+    for (uint32_t i = 0; i < r->ntris; i++) {
+        const Tri* t = &r->tris[i];
+        if (!t->proj || t->ax != r->ax || t->ay != r->ay || t->dx == -t->ax) continue;
+        int j = 0;
+        while (j < nk && !(k1[j] == t->m.clip[1] && k3[j] == t->m.clip[3])) j++;
+        if (j == nk) {
+            if (nk == 4) continue;
+            k1[j] = t->m.clip[1]; k3[j] = t->m.clip[3]; cnt[j] = 0; nk++;
+        }
+        cnt[j]++;
+    }
+    if (!nk) return 0;
+    int b = 0;
+    for (int j = 1; j < nk; j++) if (cnt[j] > cnt[b]) b = j;
+    *c1 = k1[b]; *c3 = k3[b];
+    return 1;
+}
 static int render_pair(const Rec* old, const Rec* nw, double frame_alpha, int x, int y, int w, int h, int wide_w,
                        int wide_off) {
     uint32_t n = 0, lerped = 0, tokened = 0;
@@ -3866,8 +3890,12 @@ static int render_pair(const Rec* old, const Rec* nw, double frame_alpha, int x,
     uint8_t rebuilt_sub[SUB_SOURCE_CAP] = {0};
     uint32_t fallback_packet = UINT32_MAX;
     s_dbg_geo[0] = x; s_dbg_geo[1] = y; s_dbg_geo[2] = w; s_dbg_geo[3] = h; s_dbg_geo[4] = wide_w; s_dbg_geo[5] = ox;
+    const int ry0 = s_slide.on ? s_slide.top : y, ry1 = y + h - 1; /* the region's drawable rows */
+    const int y_base = y;
     for (uint32_t i = 0; i < nw->ntris && n < MAX_TRIS; i++) {
         const Tri* t = &nw->tris[i];
+        /* slide: fills address VRAM, so they keep the newer frame's place in the region */
+        const int y = s_slide.on && t->dx == -t->ax ? s_slide.y_fill : y_base;
         if (clear_at != UINT32_MAX && n > clear_at) {
             s_out_tri[clear_at].flags |= PSX_PRESENTATION_DEPTH_CLEAR;
             clear_at = UINT32_MAX;
@@ -3902,12 +3930,16 @@ static int render_pair(const Rec* old, const Rec* nw, double frame_alpha, int x,
          * into the revealed margins (the wide mirror's scissor is the whole wide width, except a split-screen half's
          * inner edge: wide_clip_x); fills keep their rect. */
         int c0 = m.clip[0] + ox, c1 = m.clip[1] + y, c2 = m.clip[2] + ox, c3 = m.clip[3] + y;
+        if (s_slide.on && t->dx != -t->ax && m.clip[1] == s_slide.n1 && m.clip[3] == s_slide.n3) {
+            c1 = s_slide.t1;
+            c3 = s_slide.t3;
+        }
         if (wide_w > 0 && (t->band != 3 || band))
             wide_clip_x(&m, ox, cx0, cx1, &c0, &c2);
         if (c0 < cx0) c0 = cx0;
-        if (c1 < y) c1 = y;
+        if (c1 < ry0) c1 = ry0;
         if (c2 > cx1) c2 = cx1;
-        if (c3 > y + h - 1) c3 = y + h - 1;
+        if (c3 > ry1) c3 = ry1;
         if (c2 < c0 || c3 < c1) continue;
         m.clip[0] = (int16_t)c0; m.clip[1] = (int16_t)c1; m.clip[2] = (int16_t)c2; m.clip[3] = (int16_t)c3;
         if (original && n + 14 <= MAX_TRIS) {
@@ -4584,13 +4616,22 @@ static int provider_draw(int x, int y, int w, int h, int crop[4]) {
     if (!old_in || new_in) { s_pv.wrong_area++; return -1; }
     /* Record positions and clips are relative to each frame's draw area. While an in-engine cutscene's letterbox bars
      * slide in or out, the game moves the area inside its buffer between game frames (SUBWAY mid-level cutscene: top
-     * 2 lines lower, 4 lines shorter every second game frame). Drawn from the older area's origin, the newer frame's
-     * positions sat 2 lines high and its clip cut the scene 2 lines above both game frames' bottom bar: the bar jumped
-     * up and back in each such in-between (12 px at 720p), the screen shook. Show the game frame for those steps. */
+     * 2 lines lower, 4 lines shorter every second game frame; CATACOMB's opening and the radio calls the same). Drawn
+     * from the older area's origin, the newer frame's positions sat 2 lines high and its clip cut the scene 2 lines
+     * above both game frames' bottom bar: the bar jumped up and back in each such in-between (12 px at 720p), the
+     * screen shook. Showing the game frame instead (d25352c) dropped every radio call's bar slide to 20 fps (about 80
+     * in-betweens each, user playtest 20261215-134117). So the in-between is drawn from the area origin moved by the
+     * frame's share of the step (the scene stays where both game frames have it: drawn from the newer frame's own
+     * origin it sat a line off), the scene's clip rows interpolated between the two frames' own (main_clip), and the
+     * newer frame's fills at their own place in the region (render_pair, s_slide). */
+    int slide_dy = 0, slide_so = 0, slide_sn = 0;
     {
         const int new_x = nw->ax >= x && nw->ax < x + w ? x : nw->ax >= x + w ? x + w : x - w;
         const int new_y = nw->ay >= y && nw->ay < y + h ? y : nw->ay >= y + h ? y + h : y - h;
-        if (old->ax - x != nw->ax - new_x || old->ay - y != nw->ay - new_y) { s_pv.area_slide++; return 0; }
+        if (old->ax - x != nw->ax - new_x) { s_pv.area_slide++; return 0; }
+        slide_so = old->ay - y;
+        slide_sn = nw->ay - new_y;
+        slide_dy = slide_sn - slide_so;
     }
     if (nw->unsupported || old->unsupported) { s_pv.unsupported++; return 0; }
     if (!s_render_on) return 0;
@@ -4605,8 +4646,23 @@ static int provider_draw(int x, int y, int w, int h, int crop[4]) {
     if (!psx_presentation_gpu_wide_layout(&wide_w, &wide_off)) wide_w = wide_off = 0;
     /* Record coordinates are relative to the record's draw area: draw from there (the display corner in gameplay, 40
      * lines down in a letterboxed cutscene). */
-    const int ok = render_pair(old, nw, alpha, old->ax, old->ay, w - (old->ax - x), h - (old->ay - y), wide_w,
+    int draw_y = old->ay;
+    s_slide.on = 0;
+    if (slide_dy) {
+        int o1, o3, n1, n3;
+        if (!main_clip(old, &o1, &o3) || !main_clip(nw, &n1, &n3)) { s_pv.area_slide++; return 0; }
+        draw_y = y + (int)lround(slide_so + slide_dy * alpha);
+        s_slide.on = 1;
+        s_slide.y_fill = y + slide_sn;
+        s_slide.n1 = n1; s_slide.n3 = n3;
+        s_slide.t1 = y + (int)lround((o1 + slide_so) + ((n1 + slide_sn) - (o1 + slide_so)) * alpha);
+        s_slide.t3 = y + (int)lround((o3 + slide_so) + ((n3 + slide_sn) - (o3 + slide_so)) * alpha);
+        s_slide.top = draw_y < s_slide.y_fill ? draw_y : s_slide.y_fill;
+        s_pv.area_slide_drawn++;
+    }
+    const int ok = render_pair(old, nw, alpha, old->ax, draw_y, w - (old->ax - x), h - (draw_y - y), wide_w,
                                wide_off);
+    s_slide.on = 0;
     if (atomic_load(&nw->seq) != seq || atomic_load(&old->seq) != seq - 1) return 0; /* reused meanwhile */
     if (!ok) { s_pv.render_failed++; return 0; }
     if (s_render_decline) return 0; /* debug (rd1): rendered, then the native frame is shown */
@@ -5070,7 +5126,7 @@ static int command(const char* args, char* reply, int cap) {
         return snprintf(reply, (size_t)cap, "{\"calls\":%llu,\"repeated\":%llu,\"rendered\":%llu,\"cut\":%llu,"
                         "\"handoff_cuts\":%llu,"
                         "\"render_failed\":%llu,\"screen2d\":%llu,\"build_us\":%llu,\"gpu_us\":%llu,\"max_us\":%llu,"
-                        "\"depth\":%llu,\"wrong_area\":%llu,\"area_slide\":%llu,\"unsupported\":%llu}",
+                        "\"depth\":%llu,\"wrong_area\":%llu,\"area_slide\":%llu,\"area_slide_drawn\":%llu,\"unsupported\":%llu}",
                         (unsigned long long)s_pv.calls, (unsigned long long)s_pv.repeated,
                         (unsigned long long)s_pv.rendered, (unsigned long long)s_pv.cut,
                         (unsigned long long)s_pv.handoff_cuts,
@@ -5078,7 +5134,7 @@ static int command(const char* args, char* reply, int cap) {
                         (unsigned long long)(s_pv.build_ns / 1000), (unsigned long long)(s_pv.gpu_ns / 1000),
                         (unsigned long long)(s_pv.max_ns / 1000), (unsigned long long)s_pv.depth,
                         (unsigned long long)s_pv.wrong_area, (unsigned long long)s_pv.area_slide,
-                        (unsigned long long)s_pv.unsupported);
+                        (unsigned long long)s_pv.area_slide_drawn, (unsigned long long)s_pv.unsupported);
     if (args && !strcmp(args, "how")) {
         const int r = snprintf(reply, (size_t)cap, "{\"L\":%llu,\"T\":%llu,\"A\":%llu,\"P\":%llu,\"S\":%llu,\"H\":%llu,\"X\":%llu,\"D\":%llu,\"R\":%llu}",
                                (unsigned long long)s_how[0], (unsigned long long)s_how[1], (unsigned long long)s_how[2],
