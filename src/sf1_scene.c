@@ -3613,7 +3613,7 @@ static uint32_t sprite_die_emit(const Rec* old, const Rec* nw, uint32_t j, doubl
 enum { FADES_AUTO, FADES_SMOOTH, FADES_ORIGINAL };
 static int s_fades = FADES_AUTO;
 static int s_fade_dbg = -1; /* debug fade0 / fade1: forces off / on (-1: the option) */
-static struct { uint64_t overlays, blended, unpaired; uint32_t last_old, last_new; } s_fade;
+static struct { uint64_t overlays, blended, unpaired, held; uint32_t last_old, last_new; } s_fade;
 static int fades_on(void) {
     if (s_fade_dbg >= 0) return s_fade_dbg;
     if (s_fades == FADES_AUTO) return gte_geometry_correction_enabled();
@@ -3658,6 +3658,58 @@ static void fade_color(const Rec* old, const Rec* nw, uint32_t ti, double alpha,
     s_fade.blended++;
     s_fade.last_old = q->rgb[0];
     s_fade.last_new = t->rgb[0];
+}
+
+/* An older frame's screen fade the newer frame lacks, held in between. On a light frame libgpu's queue drains before
+ * the frame end, so the screen fade (0x800CAC88) is walked into the frame; a heavy frame sends it after the seal
+ * (post_list), and when that is after the first in-between already closed the record, the record has no fade. The
+ * SUBWAY intro's first shot after a cut (2842 triangles, the fade's list 3 lists late) drew both in-betweens at full
+ * brightness in the middle of the fade-in, a white flash (burst: 0.9 35.2 35.1 0.9). The screen shows the older frame,
+ * fade included, until the newer one: so does the in-between. Only when the newer frame has no fade overlay at all;
+ * one that ended is held two pictures, as the screen holds the older frame. */
+static uint32_t fade_hold(const Rec* old, const Rec* nw, int ox, int y, int cx0, int cx1, int w, int h, int wide_w,
+                          int wide_off, uint32_t n) {
+    for (uint32_t i = 0; i < nw->ntris; i++)
+        if (nw->tris[i].ax == nw->ax && nw->tris[i].ay == nw->ay && fade_overlay(&nw->tris[i])) return n;
+    for (uint32_t i = 0; i < old->ntris && n < MAX_TRIS; i++) {
+        const Tri* t = &old->tris[i];
+        if (t->ax != old->ax || t->ay != old->ay || !fade_overlay(t)) continue;
+        PsxPresentationMaterial m = t->m;
+        const int band = wide_w > 0 && t->band ? widened(t, w, h) : 0;
+        int c0 = m.clip[0] + ox, c1 = m.clip[1] + y, c2 = m.clip[2] + ox, c3 = m.clip[3] + y;
+        if (wide_w > 0 && (t->band != 3 || band))
+            wide_clip_x(&m, ox, cx0, cx1, &c0, &c2);
+        if (c0 < cx0) c0 = cx0;
+        if (c1 < y) c1 = y;
+        if (c2 > cx1) c2 = cx1;
+        if (c3 > y + h - 1) c3 = y + h - 1;
+        if (c2 < c0 || c3 < c1) continue;
+        m.clip[0] = (int16_t)c0; m.clip[1] = (int16_t)c1; m.clip[2] = (int16_t)c2; m.clip[3] = (int16_t)c3;
+        PsxPresentationTriangle* o = &s_out_tri[n];
+        memset(o, 0, sizeof *o);
+        o->identity = (5ull << 32) | i;
+        o->resource = n;
+        o->flags = PSX_PRESENTATION_AFFINE_UV | presentation_mark(t);
+        for (int k = 0; k < 3; k++) {
+            PsxPresentationDrawVertex* v = &o->vertices[k];
+            v->x = (float)(t->sx[k] + t->dx + ox);
+            v->y = (float)(t->sy[k] + t->dy + y);
+            if (band) { /* stretch over the margins, as the main loop */
+                const int other = t->sx[(k + 1) % 3] != t->sx[k] ? t->sx[(k + 1) % 3] : t->sx[(k + 2) % 3];
+                const int left = t->sx[k] < other;
+                if (band & (left ? 1 : 2)) v->x += left ? -wide_off : wide_off;
+            }
+            v->reciprocal_z = 1.0;
+            v->depth = t->native_sz[k];
+            vertex_color(t, k, v->color);
+            v->color[3] = 1.0f;
+        }
+        s_out_fix[n] = 0;
+        s_out_mat[n] = m;
+        n++;
+        s_fade.held++;
+    }
+    return n;
 }
 
 /* x, y, w, h: the native display region. wide_w > 0: a native-wide present, output columns [0, wide_w) with the
@@ -4266,6 +4318,7 @@ static int render_pair(const Rec* old, const Rec* nw, double frame_alpha, int x,
         n = sprite_die_emit(old, nw, s_sdie_at++, frame_alpha, ox, y, cx0, cx1, h, wide_w, n);
     while (s_late_at < s_nlate && n + 2 < MAX_TRIS) /* after the newer frame's last triangle */
         n = underlay(old, nw, frame_alpha, ox, y, cx0, cx1, h, wide_w, n, (int)s_late[s_late_at++].old);
+    n = fade_hold(old, nw, ox, y, cx0, cx1, w, h, wide_w, wide_off, n);
     if (s_mark && n + 2 <= MAX_TRIS) {
         PsxPresentationMaterial m;
         memset(&m, 0, sizeof m);
@@ -4840,9 +4893,10 @@ static int command(const char* args, char* reply, int cap) {
     if (args && (!strcmp(args, "fade0") || !strcmp(args, "fade1") || !strcmp(args, "fade"))) { /* screen fades */
         if (args[4]) s_fade_dbg = args[4] == '1';
         return snprintf(reply, (size_t)cap, "{\"option\":%d,\"forced\":%d,\"on\":%d,\"overlays\":%llu,\"blended\":%llu,"
-                        "\"unpaired\":%llu,\"last\":\"%06X->%06X\"}", s_fades, s_fade_dbg, fades_on(),
+                        "\"unpaired\":%llu,\"held\":%llu,\"last\":\"%06X->%06X\"}", s_fades, s_fade_dbg, fades_on(),
                         (unsigned long long)s_fade.overlays, (unsigned long long)s_fade.blended,
-                        (unsigned long long)s_fade.unpaired, s_fade.last_old, s_fade.last_new);
+                        (unsigned long long)s_fade.unpaired, (unsigned long long)s_fade.held, s_fade.last_old,
+                        s_fade.last_new);
     }
     if (args && (!strcmp(args, "mark0") || !strcmp(args, "mark1"))) {
         s_mark = args[4] == '1';
