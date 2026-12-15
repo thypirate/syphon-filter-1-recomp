@@ -48,7 +48,9 @@ strict = true
 # and the world chunk matrix load (last line); it also shares the world polygon test and the object renderer's entry
 # and triangle store.
 # sf1.enhancement.distant-characters (src/sf1_distant_characters.c): the character draw loop's far-model swap
-# (addu fp,v1,zero; last line).
+# (addu fp,v1,zero; second-to-last line).
+# sf1.enhancement.right-stick-camera (src/sf1_right_stick_camera.c): the camera update's look-at call (jal 0x800DD0DC;
+# last line).
 mod_instruction_sites = ["0x800D41F8", "0x800D4234",
                          "0x80077BDC", "0x800CF0C4", "0x800D18F0", "0x800D69B8",
                          "0x800D598C", "0x800D5994",
@@ -63,7 +65,8 @@ mod_instruction_sites = ["0x800D41F8", "0x800D4234",
                          "0x800CF0E4", "0x800CF24C",
   "0x800D2050", "0x800D205C", "0x800D2100", "0x800D2108", "0x800D2784", "0x800D278C",
                          "0x8001FCA0", "0x800D39D8",
-                         "0x800D08E0"]
+                         "0x800D08E0",
+                         "0x8001FC90"]
 
 [runtime]
 window_title = "SyphonFilter Recompiled"
