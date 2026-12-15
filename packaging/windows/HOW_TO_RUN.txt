@@ -1,0 +1,94 @@
+Syphon Filter Recompiled - Windows x64 (needs Windows 10 or later)
+
+1. Double-click SyphonFilter_Recompiled.exe (or, in the build kit's folder,
+   SyphonFilter.exe, which starts it). The launcher opens.
+2. If it asks for the disc (a Build_From_Disc.cmd build does, the first time),
+   choose your disc's CUE (keep its BIN next to it). Under the BIOS row,
+   choose your SCPH1001.BIN if you have one (the bundled OpenBIOS is the
+   fallback).
+3. Press Play. Your choices are saved; next time just press Play.
+
+The defaults are the recommended setup: "Smooth" rendering, 16:9, Smooth
+Motion at 60 fps, in a window, camera wall collision on. Change anything in
+the launcher before you press Play; settings apply on the next launch.
+
+Settings (in the launcher)
+
+  Settings > Display
+    Fullscreen          borderless fullscreen usually has less input lag
+    VSync               off by default (the game paces itself at 60 Hz)
+    Internal resolution pick the highest that still runs smoothly
+    Texture filtering, Dithering, Post-effect chain (.pfx), Movie filtering
+    Picture preset      "Faithful" = the original PS1 look in one click
+    Render thread       off by default; on draws on its own thread, which
+                        can help a slow PC keep 60 fps
+
+  Settings > PGXP
+    PGXP vertex correction        on = Smooth (no wobble), off = PS1 geometry
+    Perspective-correct textures  on = no swimming textures on big walls
+    PGXP tuning > PGXP depth buffer   on by default for Smooth
+
+  Mods
+    Widescreen > Aspect ratio     16:9 (default), 4:3 (original) or Fit to
+                                  window (up to 21:9, for ultrawide
+                                  screens). Widescreen widens 3D gameplay;
+                                  menus, briefings and movies stay 4:3 and
+                                  the HUD stays centred.
+    Widescreen > Side bars on 4:3 screens
+                                  Black (original), or fill the bars beside
+                                  4:3 screens with a dimmed copy of the
+                                  picture's edges: Mirror, Stretch edges or
+                                  Repeat.
+    Camera Wall Collision         on: the follow camera stays in front of
+                                  walls. Off: the game's original camera.
+                                  Camera: Original (default) or Steady
+                                  (experimental).
+    Character Geometry > Characters
+                                  Corrected (default), Original (PS1 shape),
+                                  Anchored or Smooth (both experimental).
+                                  Weld seams and Character depth test are on.
+    Right Stick Camera            Off (original) by default. Choose Orbit
+                                  to look around Gabe with the right stick.
+                                  Release the stick to return to the follow
+                                  view. Aiming (L1, R1), pausing and
+                                  cutscenes hand the view back to the game's
+                                  camera. Invert, sensitivity and deadzone
+                                  are in the same panel.
+    Mouse Aim                     Off by default. On: the mouse turns the
+                                  aim while you hold L1. Click in the
+                                  window to capture the mouse, Escape
+                                  releases it. Sensitivity and Invert
+                                  mouse Y are in the same panel.
+    Distant Characters            on: far characters keep their full model
+    Near Wall Drawing             walls and floors next to the camera stay
+                                  drawn
+    Smooth Motion > Frame rate    Smooth 60 fps (default) or Original 20 fps.
+                                  The game still runs at 20 fps (no added
+                                  input lag); two in-between frames are drawn
+                                  for each game frame.
+    Smooth Motion > Screen fades  Auto (default), Smooth 60 fps or Original.
+
+What "Smooth" is: same models and textures as the PS1, steadier picture:
+sub-pixel geometry (PGXP), perspective-correct textures, gently filtered
+textures, a fine dither and the polish shader (shaders\polish.pfx) on 3D only
+(HUD, text and movies untouched). Other looks: shaders\vivid.pfx,
+cinematic.pfx, crisp.pfx and polish_all.pfx in the Post-effect chain.
+  Classic (original PS1 rendering, upscaled): press "Faithful".
+  To go back to the defaults, delete settings.toml and mods\state.toml next
+    to the exe.
+
+Controller: the pad is a DualShock locked in analog mode; the left stick moves
+Gabe with a 20% deadzone. To remap controls, choose Keyboard or your gamepad
+under Player 1 > Input, then open Configure.
+
+Performance display: press F in game for the frame rate, frame times, sound
+buffer and renderer details. Rebind it on the launcher's Hotkeys page.
+
+Cover art: none is included. To show your own in the launcher, put a PNG, JPG
+or TGA image in artwork\SCUS-94240\ next to the exe. A file with "front" in its
+name is shown first.
+
+Updating: memory card saves always carry over to a new build. Save states only
+load in the exact build that made them, so save to the memory card at a
+checkpoint before you update. Copy settings.toml and the mods folder's
+state.toml to keep your settings.

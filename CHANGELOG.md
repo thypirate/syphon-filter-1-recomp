@@ -1,0 +1,74 @@
+# Changelog
+
+This file lists notable changes to the Syphon Filter recompilation, for players and contributors.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow
+[Semantic Versioning](https://semver.org) and come from the commit subjects (`scripts/version.sh`, counted from
+the newest release tag; see `docs/RELEASING.md`). Releases are build kits on the GitHub Releases page.
+
+Settings written as `SF1_...=value` are environment variables for test runs. Players set the same options in the
+launcher.
+
+## [Unreleased]
+
+### Added
+
+- **Build kits.** Releases are kits that build the game on your computer from your own disc (USA v1.1,
+  SCUS-94240). On Windows, double-click `SyphonFilter.exe`: its setup asks for the disc, installs the build tools
+  and builds the game; `Build_From_Disc.cmd` is the alternative. On Linux and macOS, `build_from_disc.sh`. The build
+  checks the disc and recompiles the game from it. No game data, recompiled game code or BIOS is included; the free
+  OpenBIOS is used unless you add your own SCPH-1001 dump.
+- **Smooth rendering** by default, as in the Syphon Filter 2 and 3 ports. Sub-pixel geometry (PGXP) with
+  perspective-correct textures, so walls and floors stop wobbling and textures stop swimming, stable texture
+  filtering, a fine dither and the polish shader on 3D only. Colour presets (Polish, Vivid, Cinematic, Crisp,
+  Polish on every pixel) and an enhanced movie filter for the movies.
+- **Depth buffer** for Smooth rendering, on by default: the scene is sorted by real depth. The sky and backdrop keep
+  the original draw order, so the night sky no longer covers SUBWAY's buildings. `PSX_PGXP_DEPTH=0` turns it off.
+- **Character geometry.** Faces, heads and hands stay joined: characters get the same sub-pixel geometry as the
+  world, thin seams are welded, and a character depth test sorts each character and the gun it holds. Choices:
+  Corrected (default), Original (the PS1 shape), Anchored and Smooth (both experimental).
+  `SF1_CHAR_GEOMETRY=corrected` (or `original`, `anchor`, `smooth`) sets it for a test run.
+- **Widescreen up to 21:9** in 3D gameplay; 16:9 is the default. "Fit to window (up to 21:9)" follows the window's
+  shape. Menus, briefings and movies stay 4:3 and the HUD stays centred. `SF1_WIDESCREEN=21:9` (or `16:9`, `fit`)
+  sets it for a test run; `SF1_WIDESCREEN=4:3` gives the original picture. A Widescreen option, "Side bars on 4:3
+  screens", can fill the black bars beside 4:3 screens with a dimmed copy of the picture's edges instead: Mirror,
+  Stretch edges or Repeat. `SF1_SIDE_FILL` sets it for a test run.
+- **Smooth Motion, 60 fps.** The game still runs at its original 20 fps; two in-between pictures are drawn for each
+  game frame (world, characters, objects, effects and HUD), so the picture moves at 60 fps with no added input lag.
+  In-engine cutscenes are smooth too; movies keep their own frame rate. Screen fades can be smooth or keep the
+  original steps. `SF1_60FPS=0` turns it off.
+- **Near wall drawing.** Walls and floors next to the camera stay drawn in their true shape instead of vanishing or
+  stretching. `SF1_NEAR_CLIP=0` turns it off.
+- **Analog stick.** The pad is locked in analog mode, as the game never switches it over: full tilt runs, half tilt
+  walks. A 20% deadzone stops a worn stick from walking on its own.
+- **Camera wall collision.** The follow camera stays in front of walls and boxes instead of passing through them:
+  at the BASEEXT start a box no longer hides Gabe, and in CAVE2 the camera no longer sits inside a pillar. An
+  optional Steady camera (experimental) eases in before a wall. `SF1_CAMERA_COLLISION=0` gives the original camera.
+- **Distant characters keep their full model**, so enemies no longer change shape and shading as they come
+  closer. The level's scenery keeps the original draw distance. `SF1_FULL_MODELS=0` turns it off.
+- **Optional right-stick camera.** Enable it under Mods > Right Stick Camera to look around Gabe with the right
+  stick. Release the stick to return to the follow view. Aiming (L1, R1), pausing and cutscenes hand the view back
+  to the game's camera. The same panel has sensitivity, deadzone and vertical inversion settings. It is off by
+  default. `SF1_RIGHT_STICK_CAMERA=1` (or `0`) sets it for a test run.
+- **Optional mouse aim.** Enable it under Mods > Mouse Aim to turn the aim with the mouse while you hold L1. Click
+  to capture the mouse and press Escape to release it. The same panel has sensitivity (Slow, Normal, Fast) and
+  inverted Y. It is off by default; `SF1_MOUSE_AIM=1` (or `0`) sets it for a test run.
+- Contributors: an ahead-of-time profile for the game's code overlays (menus, title, every level), so they run as
+  compiled code from the first frame; savestates of every level for testing (`scripts/make_level_saves.py`); and
+  the release tooling (`docs/RELEASING.md`), ported from the Syphon Filter 2 port.
+
+### Fixed
+
+- **Long freeze after Gabe dies on Georgia Street.** The game sent the graphics chip a looping list, and the port
+  stalled for about four and a half minutes before "Mission Failed". It now goes straight on.
+- **Screen shake while letterbox bars slide** with Smooth Motion, in in-engine cutscenes, at the SUBWAY level
+  start and during radio calls: the bottom bar no longer jumps up and back, and the picture between the bars no
+  longer shakes up and down by a pixel or two. The bars now slide in smooth steps.
+- **White flash in the SUBWAY intro** with Smooth Motion: the in-between frames now keep the screen fade.
+- **Radio calls dropping to 20 fps** with Smooth Motion: the letterbox bars now slide at 60 fps when Gabe kneels
+  for a radio call.
+- **Torn wedge on the radar** with Smooth Motion: when an enemy's ping square appeared, two in-between frames drew
+  a large torn triangle across the radar's top.
+- **Held guns missed by the character depth test**: guns held by Gabe and the enemies were never marked as part of
+  the character holding them, so with the depth buffer they kept the PS1 draw order. They now sort against the
+  body.

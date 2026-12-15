@@ -1,7 +1,7 @@
-Syphon Filter @VERSION@
+Syphon Filter Recompiled @VERSION@
 
 Launch SyphonFilter_Recompiled on Windows, or the AppImage on Linux, and choose your
-legally owned Syphon Filter disc when prompted. No game disc or retail BIOS
+legally owned Syphon Filter (USA v1.1) disc when prompted. No game disc or retail BIOS
 image is included. OpenBIOS is bundled.
 
 Use the launcher to configure controls and mods. Internal Resolution starts
