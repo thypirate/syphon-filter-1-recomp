@@ -105,7 +105,9 @@ static void anchor(struct CPUState* cpu, uint32_t a) {
 }
 
 /* Objects carried by a character (a held gun) are not part of its model: the object renderer (SF1 0x800CF0E4, SF2 0x800188E0, SF3 0x80018D28) draws
- * them (instance in the caller's $s4, its +0x18 = the character it is attached to, 0 for a free object; the object
+ * them (instance in the caller's register: $s4 in SF2/SF3, $s1 in SF1 (its only caller 0x800CED24 reads the instance
+ * from $s1; observed 2026-12-15 by the camera-collision port: holders seen at [s1+0x18], never at [s4+0x18]); its +0x18
+ * = the character it is attached to, 0 for a free object; the object
  * loop (SF3 0x800119C8) gives such objects their own distance limit). With the depth test on, their triangles (one
  * RTPT each, SXY stored to s3+8/+0x14/+0x20, all stored by 0x800CF334 in SF1, 0x80018BA0 in SF2, 0x80018FE8 in SF3) are marked too, so the gun sorts against the
  * body holding it. Free objects (crates, doors, pickups) keep the PS1 order. SF1's and SF2's object renderers have
@@ -119,7 +121,8 @@ static int s_obj_attached, s_obj_depth = 1; /* debug: mod_cmd sf1_char o0 / o1 *
 static uint32_t s_attached_draws, s_attached_marked; /* objects drawn / vertices marked */
 static void object_entry(struct CPUState* cpu, uint32_t a) { /* 0x800CF0E4 */
     (void)a;
-    s_obj_attached = s_char_depth && s_obj_depth && psx_mod_read_word(cpu->gpr[20] + 0x18u) != 0;
+    /* SF1: the instance is in the caller's $s1 (SF2/SF3 $s4). Read from $s4, no held gun was ever marked. */
+    s_obj_attached = s_char_depth && s_obj_depth && psx_mod_read_word(cpu->gpr[17] + 0x18u) != 0;
     s_attached_draws += (uint32_t)s_obj_attached;
 }
 static void object_tri(struct CPUState* cpu, uint32_t a) { /* 0x800CF334, after the triangle's three SXY stores */
