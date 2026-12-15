@@ -1686,7 +1686,7 @@ static uint8_t* s_out_fix; /* per output triangle: vertices to move with the mot
 static PsxPresentationMaterial* s_out_mat;
 static int s_k, s_hold = 3, s_hold_count;
 static struct {
-    uint64_t calls, repeated, rendered, wide, near, fixed, kept, paired, pair_moved, no_pair, screen2d, wrong_area, unsupported, render_failed, cut;
+    uint64_t calls, repeated, rendered, wide, near, fixed, kept, paired, pair_moved, no_pair, screen2d, wrong_area, area_slide, unsupported, render_failed, cut;
     uint64_t post_busy; /* SF1: in-betweens not drawn because a record was being appended to (post_list) */
     uint64_t handoff_cuts;
     uint64_t verts, verts_lerped;
@@ -4529,6 +4529,16 @@ static int provider_draw(int x, int y, int w, int h, int crop[4]) {
     const int old_in = old->ax >= x && old->ax < x + w && old->ay >= y && old->ay < y + h;
     const int new_in = nw->ax >= x && nw->ax < x + w && nw->ay >= y && nw->ay < y + h;
     if (!old_in || new_in) { s_pv.wrong_area++; return -1; }
+    /* Record positions and clips are relative to each frame's draw area. While an in-engine cutscene's letterbox bars
+     * slide in or out, the game moves the area inside its buffer between game frames (SUBWAY mid-level cutscene: top
+     * 2 lines lower, 4 lines shorter every second game frame). Drawn from the older area's origin, the newer frame's
+     * positions sat 2 lines high and its clip cut the scene 2 lines above both game frames' bottom bar: the bar jumped
+     * up and back in each such in-between (12 px at 720p), the screen shook. Show the game frame for those steps. */
+    {
+        const int new_x = nw->ax >= x && nw->ax < x + w ? x : nw->ax >= x + w ? x + w : x - w;
+        const int new_y = nw->ay >= y && nw->ay < y + h ? y : nw->ay >= y + h ? y + h : y - h;
+        if (old->ax - x != nw->ax - new_x || old->ay - y != nw->ay - new_y) { s_pv.area_slide++; return 0; }
+    }
     if (nw->unsupported || old->unsupported) { s_pv.unsupported++; return 0; }
     if (!s_render_on) return 0;
     /* A new stock-camera view is a cut even when the scene still has matching triangles. */
@@ -4786,13 +4796,13 @@ static int command(const char* args, char* reply, int cap) {
         for (int s = 0; s < 4; s++)
             for (int k = 0; k < 5; k++)
                 if (cnt[s][k]) o += snprintf(reply + o, (size_t)(cap - o), "m%d k%d n%u area%u; ", s, k, cnt[s][k], area[s][k]);
-        o += snprintf(reply + o, (size_t)(cap - o), "\",\"n\":%u,\"big\":[", r->ntris);
+        o += snprintf(reply + o, (size_t)(cap - o), "\",\"n\":%u,\"area\":[%d,%d],\"big\":[", r->ntris, r->ax, r->ay);
         for (uint32_t i = 0; i < r->ntris && o < cap - 200 && c < 24; i++) {
             const Tri* t = &r->tris[i];
             const int a = abs((t->sx[1] - t->sx[0]) * (t->sy[2] - t->sy[0]) - (t->sx[2] - t->sx[0]) * (t->sy[1] - t->sy[0])) / 2;
             if (s_big_sprites ? !(t->m.semi >= 0 && (t->kind == 2 || !t->proj) && t->list != 5) : a < 320 * 240 / 8) continue;
-            o += snprintf(reply + o, (size_t)(cap - o), "%s\"i%u l%u pkt%u k%u p%u tex%u semi%d d%u tp%03X aff%u far%u sat%u clip%u nz%.0f band%u rgb%06X a%d [%d,%d %d,%d %d,%d]\"",
-                          c ? "," : "", i, t->list, t->pkt, t->kind, t->proj, t->textured, t->m.semi, (t->m.flags & PSX_PRESENTATION_DITHER) != 0, t->m.texpage, t->affine, t->far, t->sat, t->gpu_clip, (double)t->near_z, t->band, t->rgb[0], a,
+            o += snprintf(reply + o, (size_t)(cap - o), "%s\"i%u l%u pkt%u k%u p%u tex%u semi%d d%u tp%03X aff%u far%u sat%u clip%u nz%.0f band%u rgb%06X a%d ax%d,%d [%d,%d %d,%d %d,%d]\"",
+                          c ? "," : "", i, t->list, t->pkt, t->kind, t->proj, t->textured, t->m.semi, (t->m.flags & PSX_PRESENTATION_DITHER) != 0, t->m.texpage, t->affine, t->far, t->sat, t->gpu_clip, (double)t->near_z, t->band, t->rgb[0], a, t->ax, t->ay,
                           t->sx[0] + t->dx, t->sy[0] + t->dy, t->sx[1] + t->dx, t->sy[1] + t->dy, t->sx[2] + t->dx,
                           t->sy[2] + t->dy);
             c++;
@@ -5006,13 +5016,15 @@ static int command(const char* args, char* reply, int cap) {
         return snprintf(reply, (size_t)cap, "{\"calls\":%llu,\"repeated\":%llu,\"rendered\":%llu,\"cut\":%llu,"
                         "\"handoff_cuts\":%llu,"
                         "\"render_failed\":%llu,\"screen2d\":%llu,\"build_us\":%llu,\"gpu_us\":%llu,\"max_us\":%llu,"
-                        "\"depth\":%llu}",
+                        "\"depth\":%llu,\"wrong_area\":%llu,\"area_slide\":%llu,\"unsupported\":%llu}",
                         (unsigned long long)s_pv.calls, (unsigned long long)s_pv.repeated,
                         (unsigned long long)s_pv.rendered, (unsigned long long)s_pv.cut,
                         (unsigned long long)s_pv.handoff_cuts,
                         (unsigned long long)s_pv.render_failed, (unsigned long long)s_pv.screen2d,
                         (unsigned long long)(s_pv.build_ns / 1000), (unsigned long long)(s_pv.gpu_ns / 1000),
-                        (unsigned long long)(s_pv.max_ns / 1000), (unsigned long long)s_pv.depth);
+                        (unsigned long long)(s_pv.max_ns / 1000), (unsigned long long)s_pv.depth,
+                        (unsigned long long)s_pv.wrong_area, (unsigned long long)s_pv.area_slide,
+                        (unsigned long long)s_pv.unsupported);
     if (args && !strcmp(args, "how")) {
         const int r = snprintf(reply, (size_t)cap, "{\"L\":%llu,\"T\":%llu,\"A\":%llu,\"P\":%llu,\"S\":%llu,\"H\":%llu,\"X\":%llu,\"D\":%llu,\"R\":%llu}",
                                (unsigned long long)s_how[0], (unsigned long long)s_how[1], (unsigned long long)s_how[2],
@@ -5076,7 +5088,7 @@ static int command(const char* args, char* reply, int cap) {
         "\"check\":%u,\"set\":%u,\"semi\":%u,\"flat\":%u,\"breaks\":%u},"
         "\"native\":{\"verts\":%llu,\"moved\":%llu,\"far\":%llu,\"welded\":%llu},\"clip\":{\"tris\":%llu,\"out\":%llu,\"screen_near\":%llu},\"derived\":{\"tried\":%llu,\"rebuilt\":%llu},\"reproject\":{\"fits\":%llu,\"ok\":%llu,\"n\":%u,\"median\":%.3f},"
         "\"sub\":{\"calls\":%llu,\"ctx\":%llu,\"corners\":%llu,\"tagged\":%llu,\"unplaced\":%llu},"
-        "\"provider\":{\"calls\":%llu,\"repeated\":%llu,\"rendered\":%llu,\"wide\":%llu,\"near\":%llu,\"fixed\":%llu,\"kept\":%llu,\"paired\":%llu,\"pair_moved\":%llu,\"no_pair\":%llu,\"screen2d\":%llu,\"wrong_area\":%llu,"
+        "\"provider\":{\"calls\":%llu,\"repeated\":%llu,\"rendered\":%llu,\"wide\":%llu,\"near\":%llu,\"fixed\":%llu,\"kept\":%llu,\"paired\":%llu,\"pair_moved\":%llu,\"no_pair\":%llu,\"screen2d\":%llu,\"wrong_area\":%llu,\"area_slide\":%llu,"
         "\"unsupported\":%llu,\"cut\":%llu,\"render_failed\":%llu,\"hold\":%d,\"verts\":%llu,\"lerped\":%llu,"
         "\"build_us\":%llu,\"gpu_us\":%llu,\"max_us\":%llu}}",
         on(), (unsigned long long)s_tag.sources, (unsigned long long)s_tag.no_projection,
@@ -5097,7 +5109,7 @@ static int command(const char* args, char* reply, int cap) {
         (unsigned long long)s_pv.calls,
         (unsigned long long)s_pv.repeated, (unsigned long long)s_pv.rendered, (unsigned long long)s_pv.wide, (unsigned long long)s_pv.near, (unsigned long long)s_pv.fixed, (unsigned long long)s_pv.kept, (unsigned long long)s_pv.paired, (unsigned long long)s_pv.pair_moved,
         (unsigned long long)s_pv.no_pair, (unsigned long long)s_pv.screen2d,
-        (unsigned long long)s_pv.wrong_area, (unsigned long long)s_pv.unsupported, (unsigned long long)s_pv.cut,
+        (unsigned long long)s_pv.wrong_area, (unsigned long long)s_pv.area_slide, (unsigned long long)s_pv.unsupported, (unsigned long long)s_pv.cut,
         (unsigned long long)s_pv.render_failed, s_hold, (unsigned long long)s_pv.verts,
         (unsigned long long)s_pv.verts_lerped,
         (unsigned long long)(s_pv.rendered ? s_pv.build_ns / s_pv.rendered / 1000 : 0),
