@@ -4,9 +4,10 @@ Static recompilation of **Syphon Filter** (USA v1.1, SCUS-94240) built on
 [thypirate/psxrecomp](https://github.com/thypirate/psxrecomp) for this game's fixes.
 
 > [!WARNING]
-> **Work in progress.** This is an unofficial port and there is no release yet. The project has only just started:
-> the disc is identified, but the game does not build or boot yet. You need your own copy of the game, which is
-> not included. A BIOS dump of your own console is recommended; without one the free OpenBIOS is used.
+> **Work in progress.** This is an unofficial port and there is no release yet. The game builds and boots, and
+> every mission loads and plays, but nobody has played the whole game through on it yet. You need your own copy of
+> the game, which is not included. A BIOS dump of your own console is recommended; without one the free OpenBIOS is
+> used.
 
 <p align="center">
   <img src="assets/sf1-georgia-street-gameplay.jpg" alt="Gabe Logan on Georgia Street by a burning police car, running in the recompiled port at 16:9" width="800"><br>
@@ -15,16 +16,29 @@ Static recompilation of **Syphon Filter** (USA v1.1, SCUS-94240) built on
 
 # Status
 
-- **Disc identified**: USA v1.1 (SCUS-94240). The build checks the dump's checksum and refuses other versions.
-- **Next**: first build and boot to the title screen, then every mission playable, then the features of the
-  [Syphon Filter 2](https://github.com/thypirate/syphon-filter-2-recomp) and
-  [Syphon Filter 3](https://github.com/thypirate/syphon-filter-3-recomp) ports.
+- **Every mission loads and plays**: all 20 campaign levels start from the briefing and run in gameplay. A full
+  play-through by a player is still to come.
+- **Boots** both ways the framework offers (its fast high-level BIOS path and a full boot through a real SCPH-1001
+  BIOS), reaches the title screen and the attract demo, and plays the typed briefings and the mission movies.
+- **Native code**: the boot executable is recompiled in full, and the overlays are compiled to native code too. In
+  a run through all 20 levels nothing was left to the interpreter.
+- **Controller**: DualShock analog stick. Save states work.
+- **Disc check**: USA v1.1 (SCUS-94240). The build checks the dump's checksum and refuses other versions.
+- **Next**: a full play-through, then the first release (a build kit).
 
 # Features
 
-None yet. The plan is the same feature set as the Syphon Filter 2 and 3 ports (high resolution, widescreen,
-60 fps Smooth Motion, smooth graphics, colour presets, cleaner movies, smarter camera, analog stick, right-stick
-camera, mouse aim, remapping), set in the game's launcher.
+The features of the [Syphon Filter 2](https://github.com/thypirate/syphon-filter-2-recomp) and
+[Syphon Filter 3](https://github.com/thypirate/syphon-filter-3-recomp) ports, set in the game's launcher:
+
+- **High resolution**, windowed or fullscreen.
+- **Widescreen up to 21:9** in gameplay (16:9 by default).
+- **60 fps Smooth Motion**: gameplay looks like 60 fps, while the game runs at its original speed.
+- **Smooth graphics**: no more PS1 wobble or warped textures.
+- **Smarter camera**: it no longer looks through walls, and walls and floors next to it stay drawn.
+- **Look settings**: stable texture filtering, fine dither, a polish shader and cleaner movies.
+- **Right-stick camera**, optional.
+- **Mouse aim and remappable controls**, both optional.
 
 |           |             |
 | --------- | ----------- |
