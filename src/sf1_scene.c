@@ -1706,7 +1706,7 @@ static uint8_t* s_out_fix; /* per output triangle: vertices to move with the mot
 static PsxPresentationMaterial* s_out_mat;
 static int s_k, s_hold = 3, s_hold_count;
 static struct {
-    uint64_t calls, repeated, rendered, wide, near, fixed, kept, paired, pair_moved, no_pair, screen2d, wrong_area, area_slide, area_slide_drawn, unsupported, render_failed, cut;
+    uint64_t calls, repeated, rendered, wide, near, fixed, kept, paired, pair_moved, no_pair, screen2d, wrong_area, area_slide, area_slide_drawn, slide_bands, unsupported, render_failed, cut;
     uint64_t post_busy; /* SF1: in-betweens not drawn because a record was being appended to (post_list) */
     uint64_t handoff_cuts;
     uint64_t verts, verts_lerped;
@@ -3852,8 +3852,11 @@ static uint32_t spin_emit_source(const Spin* spin, const Tri* anchor, const SubS
 #define PH(i) do { const uint64_t ph_now = now_ns(); s_ph[i] += ph_now - s_ph_t; s_ph_t = ph_now; } while (0)
 /* A letterbox bar slide (provider_draw): the scene's clip rows in this in-between (t1, t3, display region rows) stand
  * in for the newer frame's own (n1, n3, area relative); fills (absolute VRAM) are placed at the newer frame's row in
- * the region (y_fill); top is the region's first drawable row. */
-static struct { int on, y_fill, n1, n3, t1, t3, top; } s_slide;
+ * the region (y_fill); top is the region's first drawable row. e1 / e3 are the bar edges at the frame's share of the
+ * step, in fractional rows (e1 the scene's first row, e3 the row after its last): t1 / t3 take the whole rows that
+ * hold them, and render_pair covers the rest of those rows with black bands, so the edges move a share of a line in
+ * each in-between instead of a whole line in some and none in others. */
+static struct { int on, y_fill, n1, n3, t1, t3, top; double e1, e3, fy; } s_slide;
 /* The clip rows (area relative) most of a frame's projected scene triangles carry: the draw area the scene used. */
 static int main_clip(const Rec* r, int* c1, int* c3) {
     int k1[4], k3[4], cnt[4], nk = 0;
@@ -4418,6 +4421,41 @@ static int render_pair(const Rec* old, const Rec* nw, double frame_alpha, int x,
             n++;
         }
     }
+    /* Letterbox slide: the draw origin's fraction of a line (s_slide.fy), on everything drawn so far. */
+    if (s_slide.on && s_slide.fy > 1e-6)
+        for (uint32_t i = 0; i < n; i++)
+            for (int k = 0; k < 3; k++) s_out_tri[i].vertices[k].y += s_slide.fy;
+    /* Letterbox slide: black over the parts of the edge rows outside the bars' fractional edges (s_slide). */
+    if (s_slide.on)
+        for (int b = 0; b < 2 && n + 2 <= MAX_TRIS; b++) {
+            const double r0 = b ? s_slide.e3 : (double)s_slide.t1, r1 = b ? (double)(s_slide.t3 + 1) : s_slide.e1;
+            if (r1 - r0 < 1e-3) continue;
+            PsxPresentationMaterial m;
+            memset(&m, 0, sizeof m);
+            m.semi = -1;
+            m.clip[0] = (int16_t)cx0; m.clip[1] = (int16_t)s_slide.top; m.clip[2] = (int16_t)cx1;
+            m.clip[3] = (int16_t)(y + h - 1);
+            const double qx[4] = {cx0, cx1 + 1.0, cx1 + 1.0, cx0}, qy[4] = {r0, r0, r1, r1};
+            static const int idx[2][3] = {{0, 1, 2}, {0, 2, 3}};
+            for (int q = 0; q < 2; q++) {
+                PsxPresentationTriangle* o = &s_out_tri[n];
+                memset(o, 0, sizeof *o);
+                o->identity = (6ull << 32) | (uint32_t)(b * 2 + q);
+                o->resource = n;
+                o->flags = PSX_PRESENTATION_AFFINE_UV;
+                for (int k = 0; k < 3; k++) {
+                    PsxPresentationDrawVertex* v = &o->vertices[k];
+                    v->x = qx[idx[q][k]];
+                    v->y = qy[idx[q][k]];
+                    v->reciprocal_z = 1.0;
+                    v->color[3] = 1.0f;
+                }
+                s_out_fix[n] = 0;
+                s_out_mat[n] = m;
+                n++;
+            }
+            s_pv.slide_bands++;
+        }
     PH(7);
     if (s_field_on && field_solve())
         for (uint32_t i = 0; i < n; i++) {
@@ -4687,16 +4725,27 @@ static int provider_draw(int x, int y, int w, int h, int crop[4]) {
      * lines down in a letterboxed cutscene). */
     int draw_y = old->ay;
     s_slide.on = 0;
-    if (slide_dy) {
-        int o1, o3, n1, n3;
-        if (!main_clip(old, &o1, &o3) || !main_clip(nw, &n1, &n3)) { s_pv.area_slide++; return 0; }
-        draw_y = y + (int)lround(slide_so + slide_dy * alpha);
+    /* The bars also slide while the area stays put: only the scene's clip rows change (SUBWAY intro's end, 2 lines a
+     * game frame). Drawn with the newer frame's clip, both in-betweens showed the newer bars: they moved at 20 fps. */
+    int o1, o3, n1, n3;
+    const int clips = main_clip(old, &o1, &o3) && main_clip(nw, &n1, &n3);
+    if (slide_dy && !clips) { s_pv.area_slide++; return 0; }
+    if (slide_dy || (clips && (o1 + slide_so != n1 + slide_sn || o3 + slide_so != n3 + slide_sn))) {
+        /* The area origin moves a whole line pair between game frames while the picture stays still: rounded to a
+         * whole line, the in-betweens sat a third of a line low, then high, in every second game frame (SUBWAY's
+         * level start, the radio calls): the picture shook 1-2 px. The fraction moves every vertex (render_pair). */
+        const double oy = slide_so + slide_dy * alpha;
+        draw_y = y + (int)floor(oy);
         s_slide.on = 1;
+        s_slide.fy = oy - floor(oy);
         s_slide.y_fill = y + slide_sn;
         s_slide.n1 = n1; s_slide.n3 = n3;
-        s_slide.t1 = y + (int)lround((o1 + slide_so) + ((n1 + slide_sn) - (o1 + slide_so)) * alpha);
-        s_slide.t3 = y + (int)lround((o3 + slide_so) + ((n3 + slide_sn) - (o3 + slide_so)) * alpha);
+        s_slide.e1 = y + (o1 + slide_so) + ((n1 + slide_sn) - (o1 + slide_so)) * alpha;
+        s_slide.e3 = y + (o3 + slide_so) + ((n3 + slide_sn) - (o3 + slide_so)) * alpha + 1.0;
+        s_slide.t1 = (int)floor(s_slide.e1 + 1e-6);
+        s_slide.t3 = (int)ceil(s_slide.e3 - 1e-6) - 1;
         s_slide.top = draw_y < s_slide.y_fill ? draw_y : s_slide.y_fill;
+        if (s_slide.t1 < s_slide.top) s_slide.top = s_slide.t1;
         s_pv.area_slide_drawn++;
     }
     const int ok = render_pair(old, nw, alpha, old->ax, draw_y, w - (old->ax - x), h - (draw_y - y), wide_w,
@@ -5170,7 +5219,7 @@ static int command(const char* args, char* reply, int cap) {
         return snprintf(reply, (size_t)cap, "{\"calls\":%llu,\"repeated\":%llu,\"rendered\":%llu,\"cut\":%llu,"
                         "\"handoff_cuts\":%llu,"
                         "\"render_failed\":%llu,\"screen2d\":%llu,\"build_us\":%llu,\"gpu_us\":%llu,\"max_us\":%llu,"
-                        "\"depth\":%llu,\"wrong_area\":%llu,\"area_slide\":%llu,\"area_slide_drawn\":%llu,\"unsupported\":%llu}",
+                        "\"depth\":%llu,\"wrong_area\":%llu,\"area_slide\":%llu,\"area_slide_drawn\":%llu,\"slide_bands\":%llu,\"unsupported\":%llu}",
                         (unsigned long long)s_pv.calls, (unsigned long long)s_pv.repeated,
                         (unsigned long long)s_pv.rendered, (unsigned long long)s_pv.cut,
                         (unsigned long long)s_pv.handoff_cuts,
@@ -5178,7 +5227,8 @@ static int command(const char* args, char* reply, int cap) {
                         (unsigned long long)(s_pv.build_ns / 1000), (unsigned long long)(s_pv.gpu_ns / 1000),
                         (unsigned long long)(s_pv.max_ns / 1000), (unsigned long long)s_pv.depth,
                         (unsigned long long)s_pv.wrong_area, (unsigned long long)s_pv.area_slide,
-                        (unsigned long long)s_pv.area_slide_drawn, (unsigned long long)s_pv.unsupported);
+                        (unsigned long long)s_pv.area_slide_drawn, (unsigned long long)s_pv.slide_bands,
+                        (unsigned long long)s_pv.unsupported);
     if (args && !strcmp(args, "how")) {
         const int r = snprintf(reply, (size_t)cap, "{\"L\":%llu,\"T\":%llu,\"A\":%llu,\"P\":%llu,\"S\":%llu,\"H\":%llu,\"X\":%llu,\"D\":%llu,\"R\":%llu}",
                                (unsigned long long)s_how[0], (unsigned long long)s_how[1], (unsigned long long)s_how[2],
