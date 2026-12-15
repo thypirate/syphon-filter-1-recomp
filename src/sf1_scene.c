@@ -59,9 +59,10 @@
 #include "pgxp.h"
 #include "presentation_gpu.h"
 
-/* The right-stick camera's handoff generation (SF2: src/sf2_right_stick_camera.c) marks a camera cut between the paired
- * scenes. SF1 has no right-stick camera yet: the generation never moves, as in SF2 with that option off. */
-static uint32_t camera_handoff(void) { return 0; }
+/* The right-stick camera's handoff generation (src/sf1_right_stick_camera.c) marks a camera cut between the paired
+ * scenes: it moves each time the orbit hands the view back to the game's camera. */
+extern uint32_t sf1_right_stick_camera_handoff(void);
+static uint32_t camera_handoff(void) { return sf1_right_stick_camera_handoff(); }
 
 /* Decided at activation: the launcher's Frame rate option, or SF1_60FPS=1 / 0 for a test run. */
 static int s_on;
