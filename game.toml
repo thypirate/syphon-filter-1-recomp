@@ -44,6 +44,9 @@ strict = true
 # shares with near clip are listed once).
 # sf1.enhancement.character-geometry (src/sf1_character_geometry.c): the character renderers' SXY packet stores
 # (the ones Smooth Motion does not already hook), plus the entries and object sites above.
+# sf1.enhancement.camera-collision (src/sf1_camera_collision.c): the end of the camera update (after the shake pass)
+# and the world chunk matrix load (last line); it also shares the world polygon test and the object renderer's entry
+# and triangle store.
 mod_instruction_sites = ["0x800D41F8", "0x800D4234",
                          "0x80077BDC", "0x800CF0C4", "0x800D18F0", "0x800D69B8",
                          "0x800D598C", "0x800D5994",
@@ -56,7 +59,8 @@ mod_instruction_sites = ["0x800D41F8", "0x800D4234",
                          "0x800D1BE0", "0x800D2424", "0x800D1DAC", "0x800D25EC", "0x800D1F48", "0x800D26B4",
                          "0x800D2068", "0x800D2110", "0x800D2158", "0x800D2794", "0x800D283C",
                          "0x800CF0E4", "0x800CF24C",
-  "0x800D2050", "0x800D205C", "0x800D2100", "0x800D2108", "0x800D2784", "0x800D278C"]
+  "0x800D2050", "0x800D205C", "0x800D2100", "0x800D2108", "0x800D2784", "0x800D278C",
+                         "0x8001FCA0", "0x800D39D8"]
 
 [runtime]
 window_title = "SyphonFilter Recompiled"
