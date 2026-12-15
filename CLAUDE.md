@@ -18,10 +18,13 @@ layout is PSXRecomp's New Project Layout (scaffolded 2026-12-14): game code and 
 root-level submodule on the user's fork `thypirate/psxrecomp`, branch `feat/input-schedule`, and `recomp-ui/` (the
 launcher) on the fork `thypirate/recomp-ui`, branch `feat/smaa`.
 
-Status: phase 0. The first build boots to the title and the attract demo, with both the HLE BIOS path and a full
-LLE boot through SCPH-1001; the overlay region floor is set; the Beetle reference runs the same disc. No features
-yet. Next steps: `plan.md` (local) and the
-newest "Session handoff" in `scratchpad.md` (local).
+Status: phase 4 (release). The game builds and boots (HLE BIOS path and a full LLE boot through SCPH-1001), and
+all 20 campaign levels load and play from the level library, with no code left to the interpreter in a run through
+them. Every planned feature of the SF2 and SF3 ports is in `main`: widescreen up to 21:9, Smooth Motion 60 fps,
+PGXP geometry with character geometry and the depth buffer, look settings, near clip, camera collision, distant
+characters, analog stick, right-stick camera and mouse aim. The README shows the port's own drawn icon and a
+gameplay screenshot, no official art. No release yet and no full play-through by a player. Next steps: `plan.md`
+(local) and the newest "Session handoff" in `scratchpad.md` (local).
 
 ## Windows build (primary)
 
