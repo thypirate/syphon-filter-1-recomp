@@ -66,6 +66,7 @@
 
 #define ID "sf1.near-clip"
 extern int gte_geometry_correction_enabled(void);
+void sf1_scene_sub_source(uint32_t packet, unsigned n, const uint8_t order[4]); /* sf1_scene.c */
 
 static int enabled;
 /* A/B switches for test runs (mod_cmd sf1_near k0/f0/n0, or SF1_NEAR_DEBUG="k0 f0"): keep near polygons the flag-sum
@@ -277,6 +278,7 @@ static void size_test(struct CPUState* cpu, uint32_t pc) {
         return;
     /* mfhi t7 at 0x800D4F64: s3 after a triangle (mthi s3, 0x800D4D0C), 0 after a quad (mthi zero, 0x800D4EF8). */
     const uint32_t pkt = cpu->gpr[19] - (cpu->gpr[15] ? 0x28u : 0x34u);
+    sf1_scene_sub_source(pkt, poly_slots, poly_order); /* Smooth Motion: the source polygon of the pieces */
     for (unsigned i = 0; i < poly_slots; i++)
         (void)ensure_record(cpu, pkt + k_xy[i], poly_order[i], &queued_native, &queued_attached);
 }

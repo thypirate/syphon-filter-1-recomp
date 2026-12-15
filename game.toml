@@ -38,13 +38,22 @@ strict = true
 # per-cell bound, the four origin-test compares, and the size test's x bounds.
 # sf1.enhancement.near-clip (src/sf1_near_clip.c): the world renderer's flag-sum drop, facing branch, packet links,
 # size-test call and no-split branches; the subdividers' sub-quad links; the object renderer's triangle store.
+# sf1.enhancement.smooth-motion (src/sf1_scene.c): frame end entry, libgpu list DMA start, the world renderer's entry,
+# post-RTPT and polygon test, its packet links, the subdivision calls and links, the character renderers' entries,
+# post-RTPTs, triangle reads and packet stores, and the object renderer's entry, post-RTPT and packet (sites it
+# shares with near clip are listed once).
 mod_instruction_sites = ["0x800D41F8", "0x800D4234",
                          "0x80077BDC", "0x800CF0C4", "0x800D18F0", "0x800D69B8",
                          "0x800D598C", "0x800D5994",
                          "0x800D4BAC", "0x800D4C4C", "0x800D4D04", "0x800D4E34", "0x800D4E64",
                          "0x800D4F68", "0x800D4F70", "0x800D4F98",
                          "0x800D663C", "0x800D66E4", "0x800D678C", "0x800D683C", "0x800D74AC", "0x800D7554",
-                         "0x800CF334"]
+                         "0x800CF334",
+                         "0x800C973C", "0x800E6DD8", "0x800D40A4", "0x800D482C",
+                         "0x800D5AFC", "0x800D5B2C", "0x800D68D8", "0x800D68FC", "0x800D75B8",
+                         "0x800D1BE0", "0x800D2424", "0x800D1DAC", "0x800D25EC", "0x800D1F48", "0x800D26B4",
+                         "0x800D2068", "0x800D2110", "0x800D2158", "0x800D2794", "0x800D283C",
+                         "0x800CF0E4", "0x800CF24C"]
 
 [runtime]
 window_title = "SyphonFilter Recompiled"
@@ -63,6 +72,14 @@ overlay_region_floor = "0x13D000"
 [video]
 renderer = "opengl"
 aspect_ratio = "4:3"
+# Smooth Motion (sf1.enhancement.smooth-motion) presents at every vblank: vsync off, the runtime's wall-clock pacer
+# keeps the 60 Hz cadence (as in the SF2 and SF3 ports). Measured 2026-12-14 (hidden window, 16:9, near clip on,
+# Smooth on, 300 vblanks after a level save; SUBWAY / MUSEUM / CHURCH2): vsync on 55.6-55.8 vblanks/s with the
+# governor skipping about 80% of the in-betweens (all 20 levels: 53.6-57.8); vsync off 60.0 / 60.0 / 60.0 with every
+# in-between drawn (201-203 of 201-203). Smooth off runs 60.0 either way. Cost: possible tearing. The render thread
+# is already the runtime default (off changed nothing: 54.7-55.8); low_latency_input measured neutral on pacing and
+# its latency effect was not measured, so neither is set here. PSX_VSYNC=1 restores vsync for one run.
+vsync = "off"
 
 # Widescreen is selected by the sf1.enhancement.widescreen package (launcher: Mods > Widescreen > Aspect ratio);
 # 4:3 stays the original game. The GTE-activity game-mode detector keeps menus, briefings and FMV at 4:3.
