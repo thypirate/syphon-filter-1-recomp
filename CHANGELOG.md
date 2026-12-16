@@ -11,6 +11,11 @@ launcher.
 
 ## [Unreleased]
 
+### Fixed
+
+- **PARK fog no longer flickers.** With Smooth Motion on, two of every three frames were drawn without the park's
+  green fog, so the picture flashed between fog and dark. The fog is now in every frame, as in the game's own frames.
+
 ## [0.1.0] - 2026-12-15
 
 ### Added
