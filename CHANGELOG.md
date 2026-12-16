@@ -11,6 +11,14 @@ launcher.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Near walls and floors no longer bend or break into slabs.** The game cut big near walls and floors into smaller
+  pieces at flat on-screen midpoints, so brick lines, tiles and skirting boards bent and stepped at every piece edge
+  as the camera moved, and a wall beside the camera could break into offset slabs. With smooth rendering (PGXP) they
+  are now drawn whole; the classic look keeps the game's own cutting. `SF1_SUBDIV_WHOLE=0` restores the pieces, and
+  `SF1_SUBDIV_WHOLE_CLAMPED=0` only for walls with a corner far past the screen edge.
+
 ## [0.1.0] - 2026-12-15
 
 ### Added
