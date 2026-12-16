@@ -1327,9 +1327,13 @@ static void ev(char c, uint32_t a, uint32_t b);
  * the same order): G scene, G HUD x3, E, D HUD x3, flip, then the next frame's two empty lists, clear (PutDrawEnv
  * 0x800E6880) and scene in the other buffer. SF2 and SF3 send theirs before FrameEnd. Walked into the next frame's record, they were outside its area and
  * dropped: every in-between lacked the HUD and the fog. So the lists sent after a seal, as long as every primitive
- * they draw is screen-space (no projection, no tag) in the sealed frame's area, are appended to the sealed frame's
+ * they draw is untagged and in the sealed frame's area, are appended to the sealed frame's
  * record; the first list that is not ends that. The provider closes a record (post = 2) before its first use, so the
- * render thread never reads a record being appended to; a list arriving after that is left where it was walked. */
+ * render thread never reads a record being appended to; a list arriving after that is left where it was walked.
+ * PARK's fog list (a full-screen green quad, 272 semi-transparent polygons, a subtractive quad) carries projections on
+ * every corner (census "lists", 2026-12-16): refused as not screen-space, it ended the set and stayed in the next
+ * frame's record outside that frame's area, so two in-betweens in three lacked the fog (green flicker, user video).
+ * The next frame's own lists draw in the other buffer, so the area test alone still ends the set. */
 static Rec* s_post;         /* the sealed frame taking after-seal lists, or NULL */
 static uint8_t s_post_list;  /* its list index of the first after-seal list */
 static uint32_t s_post_base; /* its triangle count before the stand-in HUD (post_prefill) */
@@ -1391,7 +1395,7 @@ static int post_list(uint32_t n0) {
     const uint32_t n = s_fill->ntris - n0;
     for (uint32_t i = n0; i < s_fill->ntris; i++) {
         const Tri* t = &s_fill->tris[i];
-        if (t->ax != r->ax || t->ay != r->ay || t->proj || t->tok[0] || t->tok[1] || t->tok[2]) {
+        if (t->ax != r->ax || t->ay != r->ay || t->tok[0] || t->tok[1] || t->tok[2]) {
             post_end();
             s_postc.ended++;
             return 0;
