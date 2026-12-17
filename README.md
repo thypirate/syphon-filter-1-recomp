@@ -7,7 +7,7 @@ Static recompilation of **Syphon Filter** (USA v1.1, SCUS-94240) built on
 [thypirate/psxrecomp](https://github.com/thypirate/psxrecomp) for this game's fixes.
 
 > [!WARNING]
-> **Work in progress.** This is an unofficial port. The first release, v0.1.0, is out as build kits. Every mission
+> **Work in progress.** This is an unofficial port. The newest release, v0.1.1, is out as build kits. Every mission
 > loads and plays, but nobody has played the whole game through on it yet. You need your own copy of
 > the game, which is not included. A BIOS dump of your own console is recommended; without one the free OpenBIOS is
 > used.
@@ -27,7 +27,7 @@ Static recompilation of **Syphon Filter** (USA v1.1, SCUS-94240) built on
   a run through all 20 levels nothing was left to the interpreter.
 - **Controller**: DualShock analog stick. Save states work.
 - **Disc check**: USA v1.1 (SCUS-94240). The build checks the dump's checksum and refuses other versions.
-- **Released**: [v0.1.0](../../releases/tag/v0.1.0), build kits for Windows, Linux and macOS.
+- **Released**: [v0.1.1](../../releases/tag/v0.1.1), build kits for Windows, Linux and macOS.
 - **Next**: a full play-through, with fixes in 0.1.x releases.
 
 # Features

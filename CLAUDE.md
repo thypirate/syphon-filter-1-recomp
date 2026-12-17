@@ -24,7 +24,7 @@ them. Every planned feature of the SF2 and SF3 ports is in `main`: widescreen up
 PGXP geometry with character geometry and the depth buffer, look settings, near clip, camera collision, distant
 characters, analog stick, right-stick camera and mouse aim. The README shows the port's own drawn icon and a
 gameplay screenshot, no official art. v0.1.0 released 2026-12-15 (build kits; the macOS kit was published without its
-Mac test build, `skip_macos_verify`). No full play-through by a player yet. Next steps: `plan.md`
+Mac test build, `skip_macos_verify`). v0.1.1 released 2026-12-17 (near walls drawn whole, PARK fog in every Smooth Motion frame). No full play-through by a player yet. Next steps: `plan.md`
 (local) and the newest "Session handoff" in `scratchpad.md` (local).
 
 ## Windows build (primary)
