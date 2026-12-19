@@ -9,6 +9,15 @@ the newest release tag; see `docs/RELEASING.md`). Releases are build kits on the
 Settings written as `SF1_...=value` are environment variables for test runs. Players set the same options in the
 launcher.
 
+## [Unreleased]
+
+### Fixed
+
+- **Sniper scope flickering with Smooth Motion.** Looking through the scope, two pictures in three showed only the
+  zoomed view, stretched right across the screen without the scope, the HUD or the dark surround. The game draws the
+  zoomed view as a second, smaller picture inside the frame, and Smooth Motion took it for the whole frame. The
+  in-between pictures now keep both views, each moving with its own camera, and the scope opens and closes smoothly.
+
 ## [0.1.1] - 2026-12-17
 
 ### Fixed
