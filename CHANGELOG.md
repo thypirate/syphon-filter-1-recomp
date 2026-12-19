@@ -11,6 +11,8 @@ launcher.
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-19
+
 ### Fixed
 
 - **Sniper scope flickering with Smooth Motion.** Looking through the scope, two pictures in three showed only the
