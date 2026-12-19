@@ -6,11 +6,11 @@ Static recompilation of **Syphon Filter** (USA v1.1, SCUS-94240) built on
 [psxrecomp](https://github.com/mstan/psxrecomp), using the fork
 [thypirate/psxrecomp](https://github.com/thypirate/psxrecomp) for this game's fixes.
 
-> [!WARNING]
-> **Work in progress.** This is an unofficial port. The newest release, v0.1.1, is out as build kits. Every mission
-> loads and plays, but nobody has played the whole game through on it yet. You need your own copy of
-> the game, which is not included. A BIOS dump of your own console is recommended; without one the free OpenBIOS is
-> used.
+> [!NOTE]
+> Unofficial port (latest release:
+> [v0.1.2](https://github.com/thypirate/syphon-filter-1-recomp/releases/tag/v0.1.2)). **The whole game is playable
+> from start to finish.** You need your own copy of the game, which is not included. A BIOS dump of your own console
+> is recommended; without one the free OpenBIOS is used.
 
 <p align="center">
   <img src="assets/sf1-georgia-street-gameplay.jpg" alt="Gabe Logan on Georgia Street by a burning police car, running in the recompiled port at 16:9" width="800"><br>
@@ -19,16 +19,14 @@ Static recompilation of **Syphon Filter** (USA v1.1, SCUS-94240) built on
 
 # Status
 
-- **Every mission loads and plays**: all 20 campaign levels start from the briefing and run in gameplay. A full
-  play-through by a player is still to come.
+- **Playable from start to finish**: all 20 campaign levels, from the first mission to the ending.
 - **Boots** both ways the framework offers (its fast high-level BIOS path and a full boot through a real SCPH-1001
   BIOS), reaches the title screen and the attract demo, and plays the typed briefings and the mission movies.
 - **Native code**: the boot executable is recompiled in full, and the overlays are compiled to native code too. In
   a run through all 20 levels nothing was left to the interpreter.
 - **Controller**: DualShock analog stick. Save states work.
 - **Disc check**: USA v1.1 (SCUS-94240). The build checks the dump's checksum and refuses other versions.
-- **Released**: [v0.1.1](../../releases/tag/v0.1.1), build kits for Windows, Linux and macOS.
-- **Next**: a full play-through, with fixes in 0.1.x releases.
+- **Released**: [v0.1.2](../../releases/tag/v0.1.2), build kits for Windows, Linux and macOS.
 
 # Features
 
@@ -111,6 +109,8 @@ syphon-filter-1-recomp/
 ├── seeds/, codegen_setup.*        recompiler inputs (function entry points)
 ├── catalog_identity.json, disc_probe.json, .recomp.json   disc identity from the scaffold's probe
 ├── mods/preloaded/                option packages, one per feature (Mods page in the launcher)
+├── src/                           the features' code (sf1_*.c)
+├── shaders/                       the colour presets
 ├── assets/                        the app icon and the README screenshot
 ├── packaging/                     release recipe, kit scripts and player instructions
 ├── scripts/                       release, kit and test scripts (version, packaging, exe audit, boot test)
