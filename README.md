@@ -59,8 +59,8 @@ You need:
 - **Recommended: an SCPH-1001 BIOS** dumped from your own console. Without one, the bundled
   [OpenBIOS](https://github.com/grumpycoders/pcsx-redux) (a free PS1 BIOS) is used.
 
-- Windows 10 or later (64-bit) and about 3 GB of free disk space. Linux and macOS kits exist but are untested for
-  this game.
+- Windows 10 or later (64-bit) and about 3 GB of free disk space. There are also Linux and macOS kits.
+  The macOS kit works on an Apple M1 (first mission played); the Linux kit is untested for this game.
 
 Get the newest build kit from the [Releases](../../releases) page (on Windows,
 `SyphonFilter-vX.Y.Z-windows-x64-build-kit.zip`). A kit is not the game: it is the source plus a launcher that builds
