@@ -91,6 +91,19 @@ static void sf1_side_fill_activate(void) {
         if (strcmp(fill, modes[i].name) == 0) { (void)psx_mod_set_side_fill(modes[i].mode); return; }
 }
 
+/* The story movies are 2:1 pictures (160 of 240 lines), so the 4:3 screen they sit in leaves black bars on all four
+ * sides of a wide view. "full" enlarges them to the view's width, uncropped; the 4:3 movies (logos) and the title
+ * keep their size. Same option as SF3. SF1_MOVIE_FIT (full / original) overrides it for a test run. */
+static void sf1_movie_fit_activate(void) {
+    char choice[16];
+    const char* fit = getenv("SF1_MOVIE_FIT");
+    if (!fit || !*fit) {
+        if (!psx_mod_current_option_value("movie_fit", choice, sizeof choice)) return;
+        fit = choice;
+    }
+    if (strcmp(fit, "full") == 0) (void)psx_mod_set_movie_fit(PSX_MOD_MOVIE_FIT_FILL);
+}
+
 static void sf1_widescreen_activate(void) {
     const char* aspect = getenv("SF1_WIDESCREEN");
     unsigned num = 0, den = 0;
@@ -123,6 +136,7 @@ static void sf1_widescreen_activate(void) {
      * revealed margins. */
     psx_mod_set_widescreen_band_extension(1);
     sf1_side_fill_activate();
+    sf1_movie_fit_activate();
 }
 
 PSX_MOD_CONSTRUCTOR(sf1_register_widescreen) {
