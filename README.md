@@ -35,7 +35,7 @@ The features of the [Syphon Filter 2](https://github.com/thypirate/syphon-filter
 [Syphon Filter 3](https://github.com/thypirate/syphon-filter-3-recomp) ports, set in the game's launcher:
 
 - **High resolution**, windowed or fullscreen.
-- **Widescreen up to 21:9** in gameplay (16:9 by default).
+- **Widescreen up to 21:9** in gameplay (16:9 by default). Story movies fill the width of the screen.
 - **60 fps Smooth Motion**: gameplay looks like 60 fps, while the game runs at its original speed.
 - **Smooth graphics**: no more PS1 wobble or warped textures.
 - **Smarter camera**: it no longer looks through walls, and walls and floors next to it stay drawn.
