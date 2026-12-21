@@ -37,7 +37,7 @@ Claude Code also works in this repo, often at the same time. To avoid stepping o
   your own build folder inside it.
 - Use your own debug port. Codex: **4650-4669**. Claude uses the rest of 4600-4699. SF2 sessions use 4500-4599,
   SF3 sessions 43xx/44xx.
-- Load the `ps1-recomp` and `syphon-filter-engine` skills from `.agents/skills/` before you start. They are
+- Load the `ps1-recomp` and `eidetic-engine` skills from `.agents/skills/` before you start. They are
   gitignored copies, so a new worktree needs them copied in (the brief says when they are there).
 - Learn from the SF2 and SF3 ports before porting or fixing a feature they already have: the brief gives the local
   clone paths and the files to read (their `src/sf2_*.c` / `src/sf3_*.c` module, briefs and reports,
