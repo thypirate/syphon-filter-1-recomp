@@ -223,6 +223,11 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
+      # framework_pins.txt must name the submodule commits this tag builds with: a stale file fails the release.
+      - name: Verify framework pins
+        shell: bash
+        run: bash psxrecomp/tools/ci/verify_pins.sh
+
       # Belt and braces on top of the packer's own gates: nothing disc-derived may even be tracked.
       - name: Refuse tracked game data
         shell: bash

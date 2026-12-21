@@ -23,8 +23,20 @@ launcher.
 
 - **Right edge of the movies cut off.** The last 8 picture columns were drawn black, a guard in PSXRecomp meant for
   other games. The movies have picture there, so it now shows, at every aspect ratio.
+- **A pause of about 3.5 seconds right after the game starts.** The game stood still while it read the whole disc
+  image to label replays. That now happens in the background.
+- **No controller after loading a savestate.** A savestate made while a DualShock was in its setup mode, loaded with a
+  plain digital pad, left the game without a working controller.
+- **Build kit: a second build changed the Windows Path again.** "Generate & rebuild" no longer adds a second
+  compiler folder to the user's Path or empties the cached compiler.
 
 ### Changed
+
+- **Disc loading takes the time a real drive takes.** The drive now needs time to move to a distant part of the
+  disc, as on the console. Some loads take a little longer: the title screen comes about 2 seconds later after
+  power-on, the pause between the first two logo movies is about a third of a second longer, and after a mission's
+  opening movie the first radio voice, and with it the mission, starts about 2 seconds later. The mission start now
+  comes within 0.3 seconds of the console's timing (measured against the Beetle PSX emulator).
 
 - **The port's original code is now under the MIT License.** Files from the PSXRecomp project template stay under the
   PolyForm Noncommercial License 1.0.0 (listed in `LICENSE-PolyForm.md`), and so does PSXRecomp. The build kits and
