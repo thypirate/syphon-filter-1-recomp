@@ -172,7 +172,7 @@ added lighting, shadows or skyboxes (they break the "same feel, no new effects" 
 - `scratchpad.md` (local) is the running log: baseline facts, findings, decisions, open questions, and a
   "Session handoff" at the end. `plan.md` (local) holds the phases and the next steps. Read both first; update both
   after every change or decision.
-- **Agent skills.** Load `ps1-recomp` and `syphon-filter-engine` before PSXRecomp or engine work. They are copies
+- **Agent skills.** Load `ps1-recomp` and `eidetic-engine` before PSXRecomp or engine work. They are copies
   from `thypirate/psx-recomp-skills` in `.claude/skills/` and `.agents/skills/` (gitignored). Re-copy them after
   each skills release. A new worktree doesn't get them from git, so copy them in too, and name them in every
   Codex brief.
@@ -181,7 +181,7 @@ added lighting, shadows or skyboxes (they break the "same feel, no new effects" 
   `D:/workspace/_syphon-filter-3-recomp/syphon-filter-3-recomp`). Before porting or fixing a feature they already
   have, read their `src/sf2_*.c` / `src/sf3_*.c` module, `CHANGELOG.md`, briefs and reports, `docs/RELEASING.md`,
   and the local `why.md` and `scratchpad.md` there. Copy their code as `sf1_*.c` and find each hook site in SF1 by
-  byte pattern (the `syphon-filter-engine` skill's `find_sites.py`), never by SF2/SF3 address.
+  byte pattern (the `eidetic-engine` skill's `find_sites.py`), never by SF2/SF3 address.
 - Tag lessons for the recomp skills at the start of the line: `[skill:ps1]` (any PS1 game) or `[skill:sf]`
   (Syphon Filter engine).
 - Bump the `psxrecomp` submodule deliberately, and record why in `scratchpad.md`.
