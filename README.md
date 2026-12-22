@@ -166,7 +166,7 @@ derived from one may be committed; releases run on the bundled MIT OpenBIOS.
 - **[Syphon Filter PC](https://github.com/Madxbio97/SF-pc-port)** by Madxbio97: an earlier PC port of the same
   disc. Its published research notes were used as leads, each checked against the disc; none of its code is used.
 - **[SDL3](https://github.com/libsdl-org/SDL)**, libchdr, zlib, libwebp, toml11, stb_image, xxHash, json11,
-  TinyCC and the other libraries listed in
+  TinyCC, the Python embeddable package (overlay toolchain) and the other libraries listed in
   [psxrecomp/THIRD_PARTY_ATTRIBUTION.md](psxrecomp/THIRD_PARTY_ATTRIBUTION.md).
 
 
