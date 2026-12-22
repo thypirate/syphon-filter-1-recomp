@@ -15,7 +15,7 @@ the [PSXRecomp](https://github.com/mstan/psxrecomp) framework (PolyForm Noncomme
 SF1 uses the same Eidetic engine as Syphon Filter 2 and 3 (sister projects `thypirate/syphon-filter-2-recomp` and
 `thypirate/syphon-filter-3-recomp`). Find their engine sites in SF1 by byte pattern, not by address. The project
 layout is PSXRecomp's New Project Layout (scaffolded 2026-12-14): game code and config at the root, `psxrecomp/` as a
-root-level submodule on the user's fork `thypirate/psxrecomp`, branch `feat/input-schedule`, and `recomp-ui/` (the
+root-level submodule on the user's fork `thypirate/psxrecomp`, branch `main`, and `recomp-ui/` (the
 launcher) on the fork `thypirate/recomp-ui`, branch `feat/smaa`.
 
 Status: phase 4 (release). The game builds and boots (HLE BIOS path and a full LLE boot through SCPH-1001), and
@@ -163,7 +163,7 @@ added lighting, shadows or skyboxes (they break the "same feel, no new effects" 
 - **Framework rules apply** (`psxrecomp/CLAUDE.md`): faithful core over per-game hacks, no printf debugging or log
   files (use the debug server), unknown is acceptable, guessing is not. `psxrecomp/AGENTS.md` (Beads, `F:/` paths)
   is the upstream author's machine setup and does not apply here. Framework fixes go only to the fork
-  `thypirate/psxrecomp` (branch `feat/input-schedule`), never upstream, never as patch files here.
+  `thypirate/psxrecomp` (branch `main`), never upstream, never as patch files here.
 - **Evidence over inference.** A finding cites an address plus a debug-server observation or a disassembly
   reference; mark each line O (observed) or I (inferred). Anything else is an open question.
 - **Branches and commits.** Every fix, feature or chore gets its own new branch from `main`. Commit only after
