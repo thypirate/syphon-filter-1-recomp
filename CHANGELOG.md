@@ -29,6 +29,16 @@ launcher.
   plain digital pad, left the game without a working controller.
 - **Build kit: a second build changed the Windows Path again.** "Generate & rebuild" no longer adds a second
   compiler folder to the user's Path or empties the cached compiler.
+- **A short freeze during the opening logos the first time the game starts (Windows).** On the first start after an
+  install or an update, the game compiles some code in the background. Starting that compiler ran on the game's own
+  thread and could take a fifth of a second or more on a busy PC, so the picture stopped and the sound could drop
+  out. The compiler now starts from a background thread. (PSXRecomp update.)
+- **Speech, music and movie sound play the way the console plays them.** The game's XA audio from the disc is now
+  resampled with the PlayStation CD controller's own filter, in place of a simpler one that played it slightly
+  louder (about 0.8 dB), a little duller in the highs and with faint high-pitched artefacts. (PSXRecomp update.)
+- **With no pad picked in the launcher, the pad you press becomes Player 1.** On a PC with more than one pad (or with
+  Steam's virtual pad), Player 1 could get a pad that sends nothing. Now pressing a button on another connected pad
+  moves Player 1 to it. A pad picked in the launcher never moves. (PSXRecomp update.)
 
 ### Changed
 
