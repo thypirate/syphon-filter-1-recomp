@@ -27,6 +27,9 @@ launcher.
   image to label replays. That now happens in the background.
 - **No controller after loading a savestate.** A savestate made while a DualShock was in its setup mode, loaded with a
   plain digital pad, left the game without a working controller.
+- **RecompLauncher on Linux and macOS.** The launcher could not start the game from the Linux and macOS kits: their
+  start program, `build-release/play.sh`, only exists after a build. Those kits now have `play.sh` at the top. It
+  builds the game from your disc on its first start (10 to 30 minutes), then plays; later starts play at once.
 - **Build kit: a second build changed the Windows Path again.** "Generate & rebuild" no longer adds a second
   compiler folder to the user's Path or empties the cached compiler.
 
