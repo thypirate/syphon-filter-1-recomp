@@ -6,7 +6,7 @@ Static recompilation of **Syphon Filter** (USA v1.1, SCUS-94240) built on
 
 > [!NOTE]
 > Unofficial port (latest release:
-> [v0.1.2](https://github.com/thypirate/syphon-filter-1-recomp/releases/tag/v0.1.2)). **The whole game is playable
+> [v0.5.0](https://github.com/thypirate/syphon-filter-1-recomp/releases/tag/v0.5.0)). **The whole game is playable
 > from start to finish.** You need your own copy of the game, which is not included. A BIOS dump of your own console
 > is recommended; without one the free OpenBIOS is used.
 
@@ -24,7 +24,7 @@ Static recompilation of **Syphon Filter** (USA v1.1, SCUS-94240) built on
   a run through all 20 levels nothing was left to the interpreter.
 - **Controller**: DualShock analog stick. Save states work.
 - **Disc check**: USA v1.1 (SCUS-94240). The build checks the dump's checksum and refuses other versions.
-- **Released**: [v0.1.2](../../releases/tag/v0.1.2), build kits for Windows, Linux and macOS.
+- **Released**: [v0.5.0](../../releases/tag/v0.5.0), build kits for Windows, Linux and macOS.
 
 # Features
 
