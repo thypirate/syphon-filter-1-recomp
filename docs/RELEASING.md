@@ -126,7 +126,8 @@ flavor, then starts `build-release/SyphonFilter_Recompiled.exe` and forwards the
 on. `Build_From_Disc.cmd` is the alternative (it needs Python 3.11+, or the Python the launcher's setup installed).
 `codegen_setup.c` only names the title and its folders; the wizard is the framework's own. The kit's flavor is
 `packaging/kit/cmake_options.txt`, which the wizard (`codegen_setup.c`'s `rebuild_cmake_options_file`), both player
-scripts, the kit cache and CI pass to `rebuild --cmake-options-file`. `scripts/check_kit_options.py` checks that every
+scripts, the kit cache and CI pass to `rebuild --cmake-options-file`. Its Windows-only lines add link-time optimisation
+(`-DPSX_RUNTIME_IPO=ON`, ThinLTO cache off), which the cache reads too. `scripts/check_kit_options.py` checks that every
 path still gets the same options; run it after touching any of them.
 
 ## 3. Publish
