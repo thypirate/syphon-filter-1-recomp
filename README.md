@@ -115,7 +115,6 @@ syphon-filter-1-recomp/
 ├── catalog_identity.json, disc_probe.json, .recomp.json   disc identity from the scaffold's probe
 ├── mods/preloaded/                option packages, one per feature (Mods page in the launcher)
 ├── src/                           the features' code (sf1_*.c)
-├── shaders/                       the colour presets
 ├── assets/                        the app icon and the README screenshot
 ├── packaging/                     release recipe, kit scripts and player instructions
 ├── scripts/                       release, kit and test scripts (version, packaging, exe audit, boot test)
@@ -125,6 +124,7 @@ syphon-filter-1-recomp/
 ├── tools/                         symbol sync, app icon build (tools/icon, see assets/ICON_SOURCE.md)
 ├── psxrecomp/                     the framework (submodule: thypirate/psxrecomp fork)
 ├── recomp-ui/                     the launcher (submodule: thypirate/recomp-ui fork)
+├── port-common/                   shared post-effect presets (submodule: thypirate/psx-port-common)
 └── VERSION                        base version
 ```
 
@@ -135,6 +135,7 @@ This port's original code is licensed under the [MIT License](LICENSE). The exce
 from the [PSXRecomp](https://github.com/mstan/psxrecomp) project template, listed in
 [LICENSE-PolyForm.md](LICENSE-PolyForm.md): they stay under the PolyForm Noncommercial License 1.0.0, like
 [PSXRecomp](psxrecomp/LICENSE) itself. `recomp-ui/` has its own [MIT license](recomp-ui/LICENSE).
+`port-common/` (the post-effect presets, shared with the other ports) has its own [MIT license](port-common/LICENSE).
 
 Builds and build kits include PSXRecomp, so they are for noncommercial use only. PSXRecomp's
 [additional permissions](psxrecomp/PERMISSIONS.md) (free access, voluntary donations) apply to them. Releases must be
