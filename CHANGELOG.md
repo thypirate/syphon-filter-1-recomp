@@ -48,6 +48,11 @@ launcher.
   opening movie the first radio voice, and with it the mission, starts about 2 seconds later. The mission start now
   comes within 0.3 seconds of the console's timing (measured against the Beetle PSX emulator).
 
+- **Faster on Windows.** The Windows build kit now builds the game with link-time optimisation, which lets the
+  compiler optimise across the whole program. The game's main thread needs 9 to 14% less CPU time in the busiest
+  levels, and the slowest moments 4 to 20% less; the picture is the same. The game file is about 2 MB larger. The
+  Linux and macOS kits are unchanged.
+
 - **The port's original code is now under the MIT License.** Files from the PSXRecomp project template stay under the
   PolyForm Noncommercial License 1.0.0 (listed in `LICENSE-PolyForm.md`), and so does PSXRecomp. The build kits and
   the game they build include PSXRecomp, so they are still for noncommercial use only.
