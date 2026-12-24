@@ -16,7 +16,7 @@ SF1 uses the same Eidetic engine as Syphon Filter 2 and 3 (sister projects `thyp
 `thypirate/syphon-filter-3-recomp`). Find their engine sites in SF1 by byte pattern, not by address. The project
 layout is PSXRecomp's New Project Layout (scaffolded 2026-12-14): game code and config at the root, `psxrecomp/` as a
 root-level submodule on the user's fork `thypirate/psxrecomp`, branch `main`, and `recomp-ui/` (the
-launcher) on the fork `thypirate/recomp-ui`, branch `feat/smaa`.
+launcher) on the fork `thypirate/recomp-ui`, branch `master`.
 
 Status: phase 4 (release). The game builds and boots (HLE BIOS path and a full LLE boot through SCPH-1001), and
 all 20 campaign levels load and play from the level library, with no code left to the interpreter in a run through
