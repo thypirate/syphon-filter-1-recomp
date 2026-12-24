@@ -1,0 +1,38 @@
+# Values of Syphon Filter for port-common/tools/smooth_gate.py (the Smooth Motion identity gate; usage in that file).
+# Savestates: a library as scripts/make_level_saves.py writes it (set1 = levels 0-10 in slots 01-11).
+# A state loads only on a build with the same recompiled code and framework; a refused state ends the gate with exit 2.
+scene = "sf1_scene"
+prefix = "SF1_"
+disc = "disc/Syphon Filter (v1.1).cue"
+
+[env] # Smooth Motion and the wide view as players get them; no governor: it skips in-betweens by the host's clock
+SF1_60FPS = "1"
+SF1_SMOOTH_GOVERNOR = "0"
+SF1_WIDESCREEN = "16:9"
+
+[[scenes]] # "before" skips the opening; then run, turn the camera, strafe
+name = "subway"
+saves = "set1"
+slot = 1
+before = "30x(cross*8 none*12) none*60"
+route = "none*20 up*50 up+right*30 right*30 l1*20 up+left*30"
+
+[[scenes]] # fog
+name = "park"
+saves = "set1"
+slot = 4
+before = "30x(cross*8 none*12) none*60"
+route = "none*20 up*50 up+right*30 right*30 l1*20 up+left*30"
+
+[[scenes]]
+name = "museum"
+saves = "set1"
+slot = 6
+before = "30x(cross*8 none*12) none*60"
+route = "none*20 up*50 up+left*30 left*30 r1*20 up+right*30"
+
+[[scenes]] # the opening scene, with its black bars and camera cuts
+name = "subway-opening"
+saves = "set1"
+slot = 1
+route = "none*180"
