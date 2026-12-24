@@ -67,7 +67,8 @@ build-win/SyphonFilter_Recompiled.exe
   hidden runs: `SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=0 SDL_XINPUT_ENABLED=0 SDL_JOYSTICK_RAWINPUT=0
   SDL_JOYSTICK_HIDAPI=0 SDL_JOYSTICK_WGI=0 SDL_DIRECTINPUT_ENABLED=0 SDL_JOYSTICK_DIRECTINPUT=0
   SDL_JOYSTICK_GAMEINPUT=0`.
-- Boot smoke test: the `ps1-recomp` skill's `scripts/smoke_boot.py` (muted, free port). The game-state word is
+- Boot smoke test: `scripts/smoke_boot.py` (muted, free port): the `ps1-recomp` skill's script, pinned in
+  `port-common/tools/`, run with this game's values. The game-state word is
   `0x80115c78`: 4 on the title screen, 0 during the attract demo (observed).
 - `screenshot` captures native VRAM. Only kill processes you started.
 - `game.toml [runtime] overlay_region_floor = 0x13D000`: the overlay and heap arena starts at 0x8013D630, inside
