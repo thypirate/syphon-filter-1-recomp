@@ -36,3 +36,10 @@ name = "subway-opening"
 saves = "set1"
 slot = 1
 route = "none*180"
+
+[[scenes]] # the camera swings round when the player dies in the fire: near rooms turn and are rebuilt (spin_emit)
+name = "subway2-fire"
+saves = "set1"
+slot = 2
+before = "none*200 25x(cross*8 none*12) l1*60 up+right*60"
+route = "r2*40 l2*90"
