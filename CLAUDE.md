@@ -158,6 +158,20 @@ added lighting, shadows or skyboxes (they break the "same feel, no new effects" 
 - `docs/RELEASING.md`: how a release is made, tested locally and published (build kits only, no prebuilt exe).
   `CHANGELOG.md` lists changes for players. `build-win-tools/venv` (local) holds numpy for the exe audit.
 
+## Smooth Motion identity gate
+
+Run it before and after a change to the Smooth Motion code that must not alter anything (about 4-5 minutes). It compares
+every picture, in-betweens included, and the guest state. Exit 0 = identical, 1 = different, 2 = incomplete, never a pass.
+`--saves` is `analysis/levelsaves/library`; both builds must load those states.
+
+```sh
+python -I port-common/tools/smooth_gate.py check --values scripts/smooth_gate.toml --saves <library> \
+  --base <old build>.exe --new build-win/SyphonFilter_Recompiled.exe --out analysis/smooth-gate/<label>
+```
+
+Run it a second time with `--env SF1_SUBDIV_WHOLE=0 --env SF1_SUBDIV_WHOLE_CLAMPED=0` to reach the polygon-splitting code.
+It does not cover compiled overlay code, the governor, Vulkan or scene functions its scenes never run.
+
 ## Rules
 
 - **Never commit** disc images, the BIOS, files extracted from the disc, runtime dumps, `generated/`,
