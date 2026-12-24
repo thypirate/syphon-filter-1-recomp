@@ -1,0 +1,26 @@
+# Values of this port's manifests made from the shared Syphon Filter engine templates
+# (port-common/sf-engine/manifests). Each table is one module this port ships; its keys override the
+# template's defaults.toml. After a change here or in port-common, regenerate and commit the manifests:
+#   python3 port-common/tools/sf_manifests.py --port .          (--check: fail when one differs)
+
+[game]
+n = 1
+game_id = "SCUS-94240"
+author = "syphon-filter-1-recomp"
+
+[character-geometry]
+
+[distant-characters]
+
+[mouse-aim]
+description = "Turn the aim with the mouse while aiming (L1). Click to capture. Press Escape to release. SF1_MOUSE_AIM=1 (or 0) overrides it for a test run."
+walk_turn_option = ""
+
+[near-clip]
+
+[right-stick-camera]
+orbit_description = "Use the right stick to orbit the follow camera. The original game does not use the right stick. Aiming (L1, R1), pausing and cutscenes hand the view back to the game's camera."
+off_label = "Off (original)"
+on_label = "Orbit"
+
+[widescreen]
