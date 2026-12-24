@@ -66,7 +66,8 @@ build-win/SyphonFilter_Recompiled.exe
 - **Muted, controller-blocked test runs.** Set `SDL_AUDIODRIVER=dummy`, and block a connected pad from feeding
   hidden runs: `SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=0 SDL_XINPUT_ENABLED=0 SDL_JOYSTICK_RAWINPUT=0
   SDL_JOYSTICK_HIDAPI=0 SDL_JOYSTICK_WGI=0 SDL_DIRECTINPUT_ENABLED=0 SDL_JOYSTICK_DIRECTINPUT=0
-  SDL_JOYSTICK_GAMEINPUT=0`.
+  SDL_JOYSTICK_GAMEINPUT=0 SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT=0x0001/0x0001` (the last one hides a Steam
+  Controller, which gets past the others).
 - Boot smoke test: `scripts/smoke_boot.py` (muted, free port): the `ps1-recomp` skill's script, pinned in
   `port-common/tools/`, run with this game's values. The game-state word is
   `0x80115c78`: 4 on the title screen, 0 during the attract demo (observed).
@@ -217,5 +218,6 @@ It does not cover compiled overlay code, the governor, Vulkan or scene functions
   Change a preset in psx-port-common and bump the pointer in every port. A file of the same name committed in
   `shaders/` (`git add -f`; none today) overrides the shared one for this game only.
   `smooth-motion/` holds the part of `src/sf1_scene.c` that is the same in every game (static functions, included by
-  that file; its records and hooks stay there): change it there and run the Smooth Motion identity gate in every port.
+  that file; its records, hooks and the functions `scene_pair.h` declares stay there): change it there and run the
+  Smooth Motion identity gate in every port.
 - Python that reads disc data runs with `-I`; extractor output goes in `analysis/`, never next to scripts.
