@@ -8,9 +8,11 @@
  */
 #if defined(RECOMP_LAUNCHER) && defined(__has_include)
 #if __has_include("recomp_ui_psx_menu.h") && __has_include("psx_menu_host.h")
+#include "common/launcher_look.h"
 #include "menu_looks.h"
 #include "mod_plugins.h"
 #include "psx_menu_host.h"
+#include "psx_savestate_menu.h"
 #include "recomp_ui_psx_menu.h"
 
 /* The page "Game": this port's own options (mods/preloaded/packages). Steady
@@ -33,6 +35,9 @@ static const RecompUiPsxMenuRow k_game_rows[] = {
 PSX_MOD_CONSTRUCTOR(sf1_register_game_menu) {
     recomp_ui_psx_menu_set_look(port_menu_look_syphon_filter(k_game_rows, (int)(sizeof k_game_rows / sizeof k_game_rows[0])));
     (void)psx_menu_set_provider(recomp_ui_psx_menu_provider());
+    /* The save states (F7) and the launcher in the same look. */
+    psx_savestate_menu_set_painter(port_savestate_look_syphon_filter());
+    recomp_launcher_set_look(port_launcher_look_syphon_filter());
 }
 #endif
 #endif

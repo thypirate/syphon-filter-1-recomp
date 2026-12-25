@@ -20,6 +20,10 @@ launcher.
   change page, and the mouse works too. Changes are saved and show in the launcher. Some settings restart the game when
   the menu closes, and the menu says so at the bottom: save first. The menu needs the OpenGL renderer; the others keep
   the small one.
+- **Save states screen in the same style.** F7 shows the slots in the menu's metal frame, with the selected slot's
+  picture in the scope window. The keys and buttons are the same as before.
+- **Launcher in the same style.** The launcher, its settings and the first-start setup that builds the game from your
+  disc use the menu's frame, grid, colours and font. Everything is where it was.
 
 ### Fixed
 
