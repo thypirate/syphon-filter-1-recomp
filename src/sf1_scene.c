@@ -588,6 +588,7 @@ static int s_post_swapped;   /* this frame's own lists replaced the stand-in */
 static Tri s_hud[HUD_CAP], s_hud_next[HUD_CAP];
 static uint32_t s_nhud, s_nhud_next;
 static uint8_t s_hud_lists, s_hud_next_lists, s_hud_rel;
+static uint8_t s_hud_from; /* the stand-in's first list index in its own frame (its s_post_list) */
 static struct { uint64_t lists, tris, late, ended, full, prefilled, swapped; } s_postc;
 /* The frame's after-seal lists are over (the next frame's first list, or the next seal): they become the stand-in. */
 static void post_end(void) {
@@ -595,21 +596,37 @@ static void post_end(void) {
     memcpy(s_hud, s_hud_next, (size_t)s_nhud_next * sizeof *s_hud);
     s_nhud = s_nhud_next;
     s_hud_lists = s_hud_next_lists;
+    s_hud_from = s_post_list;
     s_post = NULL;
 }
 /* At the seal: the sealed record gets the previous frame's after-seal set as a stand-in. Heavier scenes keep the GPU
  * busy longer, so libgpu sends the HUD later: in SUBWAY2 a whole vblank after the seal, after the first in-between
  * already used the record (ev ring, 2026-12-14). The stand-in is what the screen shows during that hold (the frame on
- * screen carries it), so an in-between never lacks the HUD; the frame's own set replaces it when it arrives in time. */
+ * screen carries it), so an in-between never lacks the HUD; the frame's own set replaces it when it arrives in time.
+ * Only the lists this frame has not walked itself: how many come after the seal changes from frame to frame (MUSEUM2,
+ * standing still: all three in one frame, none in the next). A list the frame already had was drawn twice in both of
+ * its in-betweens: the subtractive full-screen layer took its share off the picture again, a dark flicker at 10 Hz,
+ * and the see-through HUD parts were too bright. A list keeps its number in every frame, before or after the seal; one
+ * with tagged geometry under that number is no HUD list (the scope's zoomed view shifts the numbers when it opens). */
 static void post_prefill(Rec* r) {
     s_post_base = r->ntris;
-    uint32_t n = s_nhud;
-    if (r->ntris + n > MAX_TRIS) { n = 0; s_postc.full++; }
-    for (uint32_t i = 0; i < n; i++) {
-        Tri* t = &r->tris[r->ntris + i];
+    uint32_t n = 0, scene = 0; /* scene: bit l: this frame's list l holds tagged geometry */
+    int last = -1;
+    if (s_nhud && s_hud_from < s_post_list)
+        for (uint32_t i = 0; i < r->ntris; i++) {
+            const Tri* t = &r->tris[i];
+            if (t->list < 32 && (t->tok[0] || t->tok[1] || t->tok[2])) scene |= 1u << t->list;
+        }
+    s_hud_lists = 0; /* now the lists used here: what the frame's own set must match to replace them (post_list) */
+    if (r->ntris + s_nhud > MAX_TRIS) { s_nhud = 0; s_postc.full++; }
+    for (uint32_t i = 0; i < s_nhud; i++) {
+        const uint32_t at = (uint32_t)s_hud_from + s_hud[i].list;
+        if (at < s_post_list && !(at < 32 && (scene >> at & 1))) continue;
+        Tri* t = &r->tris[r->ntris + n++];
         *t = s_hud[i];
         t->ax = r->ax; t->ay = r->ay; /* coordinates are area-relative; the stand-in draws in this frame's buffer */
-        t->list = (uint8_t)(s_post_list + s_hud[i].list);
+        t->list = (uint8_t)(at < s_post_list ? s_post_list + s_hud[i].list : at);
+        if (s_hud[i].list != last) { last = s_hud[i].list; s_hud_lists++; }
     }
     r->ntris += n;
     if (n) s_postc.prefilled++;
