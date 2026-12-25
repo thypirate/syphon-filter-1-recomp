@@ -102,6 +102,7 @@ psxrecomp_add_game_runtime(psx-runtime
                    "${CMAKE_CURRENT_SOURCE_DIR}/src/sf1_distant_characters.c"
                    "${CMAKE_CURRENT_SOURCE_DIR}/src/sf1_right_stick_camera.c"
                    "${CMAKE_CURRENT_SOURCE_DIR}/src/sf1_mouse_aim.c"
+                   "${CMAKE_CURRENT_SOURCE_DIR}/src/sf1_game_menu.c"
 )
 
 # Stage runtime configs next to the exe for direct build/ launches. Only copy
@@ -129,3 +130,8 @@ psx_port_stage_shaders(psx-runtime)
 # here holds only this game's table (hook sites, offsets, names) and passes it to the shared module.
 include("${CMAKE_CURRENT_SOURCE_DIR}/port-common/cmake/sf_engine.cmake")
 psx_port_add_sf_engine(psx-runtime character_geometry widescreen near_clip)
+
+# The in-game menu's drawing, shared by the Syphon Filter ports (port-common/menu, MIT; the font is Michroma, SIL OFL).
+# src/sf1_game_menu.c hands it to recomp-ui, which keeps the rows, the input and the settings.
+include("${CMAKE_CURRENT_SOURCE_DIR}/port-common/cmake/menu.cmake")
+psx_port_add_menu_look(psx-runtime syphon_filter michroma)
