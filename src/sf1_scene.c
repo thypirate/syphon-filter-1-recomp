@@ -1130,7 +1130,6 @@ static int s_spin_under = 1; /* underlay */
 static int s_spin_drop = 1; /* render_pair: untextured pieces the GPU would drop */
 static int s_spin_word = 1; /* render_pair: the game's own near-plane corners, spin_word */
 
-static int s_clip_box = 1; /* A/B: SF1_CLIP_BOX=0 cuts at the near plane only */
 static struct { uint64_t tris, out; } s_clip;
 static uint64_t s_scr_near; /* in-between triangles drawn at the GPU's positions beside the camera */
 
@@ -1749,7 +1748,7 @@ static int render_pair(const Rec* old, const Rec* nw, double frame_alpha, int x,
         const SubSource* source = t->sub_source && t->sub_source <= nw->nsub_sources
                                       ? &nw->sub_sources[t->sub_source - 1]
                                       : NULL;
-        const Spin* spin = s_spin_rebuild && !s_spin_hold ? spin_group(source && source->grp ? source->grp : t->grp) : NULL;
+        const Spin* spin = spin_group(source && source->grp ? source->grp : t->grp);
         const int rebuild = spin && spin->near;
         const int original = rebuild && spin_has_original(nw, t, source);
         /* Missing source geometry keeps the existing hold. A zero-area game packet can still carry a source
@@ -1946,9 +1945,8 @@ static int render_pair(const Rec* old, const Rec* nw, double frame_alpha, int x,
             }
             if ((behind && t->gpu_clip) || t->sat || spin_clip || sg) {
                 int nv = clip_near(cv, t->near_z, co);
-                if (s_clip_box)
-                    nv = clip_box(co, nv, t->dx + ox, t->dy + y, m.clip[0] - 1.0, m.clip[2] + 2.0, m.clip[1] - 1.0,
-                                  m.clip[3] + 2.0);
+                nv = clip_box(co, nv, t->dx + ox, t->dy + y, m.clip[0] - 1.0, m.clip[2] + 2.0, m.clip[1] - 1.0,
+                              m.clip[3] + 2.0);
                 s_clip.tris++;
                 for (int k = 0; k < 3; k++) {
                     if (t->tok[k]) tokened++;
@@ -2610,8 +2608,6 @@ static void activate(void) {
     s_on = psx_mod_option_is("frame_rate", "smooth");
     const char* e = getenv("SF1_60FPS");
     if (e && *e) s_on = *e == '1';
-    const char* cb = getenv("SF1_CLIP_BOX");
-    if (cb && *cb) s_clip_box = *cb != '0';
     const char* gv = getenv("SF1_SMOOTH_GOVERNOR"); /* 0: draw every in-between (A/B of the time budget) */
     if (gv && *gv) s_gov_on = *gv != '0';
     if (!on()) return;
