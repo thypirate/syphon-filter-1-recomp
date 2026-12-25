@@ -33,6 +33,10 @@ launcher.
 - **Thin diagonal HUD lines no longer shimmer with Smooth Motion.** At an internal resolution of 2x or more, the
   in-between frames drew the line from an item's name to the item (for example from "Flak Jacket" to its crate)
   slightly beside where the game frames have it. It now lands on the same pixels.
+- **No more flicker of the whole picture with Smooth Motion.** Some in-between frames drew the game's full-screen shade
+  or fog twice, along with the HUD. The second museum level's room flickered darker, up to ten times a second even when
+  standing still; the park's fog flashed brighter now and then; and the see-through parts of the HUD flickered. Each
+  layer is now drawn once.
 
 ### Changed
 
