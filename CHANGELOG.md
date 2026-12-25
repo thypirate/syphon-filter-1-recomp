@@ -11,6 +11,16 @@ launcher.
 
 ## [Unreleased]
 
+### Added
+
+- **New in-game menu.** F10, Ctrl+L, or Select + L3 on a controller now opens a full menu in the game's own style: metal
+  frame, grid and scope, drawn for this port in coarse pixels. Five pages: Display (fullscreen, window size, scanlines,
+  smoothing, dithering), Graphics (renderer, internal resolution, PGXP, antialiasing, CRT filter), Audio (volume), Game
+  (Smooth Motion, picture shape, steady geometry) and System (pause, restart, return to the launcher, quit). L1 and R1
+  change page, and the mouse works too. Changes are saved and show in the launcher. Some settings restart the game when
+  the menu closes, and the menu says so at the bottom: save first. The menu needs the OpenGL renderer; the others keep
+  the small one.
+
 ### Fixed
 
 - **Where saves live.** `BUILD_FROM_DISC.txt` and the last line `build_from_disc.sh` prints said saves live in
