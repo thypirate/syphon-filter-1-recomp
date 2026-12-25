@@ -30,6 +30,9 @@ launcher.
 - **Where saves live.** `BUILD_FROM_DISC.txt` and the last line `build_from_disc.sh` prints said saves live in
   `build-release/`. Memory cards and save states are in `saves/` at the top of the kit; `build-release/` holds the
   settings.
+- **Thin diagonal HUD lines no longer shimmer with Smooth Motion.** At an internal resolution of 2x or more, the
+  in-between frames drew the line from an item's name to the item (for example from "Flak Jacket" to its crate)
+  slightly beside where the game frames have it. It now lands on the same pixels.
 
 ### Changed
 
