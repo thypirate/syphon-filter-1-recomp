@@ -104,12 +104,14 @@ protocol. Beetle picks its BIOS by filename: SCPH-1001 must be copied as `analys
 silently boots OpenBIOS. Beetle ignores `quit`, so stop the process you started. Don't share input between the two
 processes in lockstep, and don't fall back to another emulator.
 
-psx-beetle on Windows (since 2026-12-14): `psxrecomp/beetle-psx` is a junction to the checkout shared with the SF2
-and SF3 ports, `D:/workspace/beetle-psx` (5759277b + the hook patches, `libmednafen_psx.a` built with
-`make platform=mingw_x86_64 STATIC_LINKING=1 HAVE_LIGHTREC=0`). Don't rebuild or edit that checkout from here: the
-other ports use it. Make the junction in a new checkout or worktree with
-`New-Item -ItemType Junction -Path psxrecomp/beetle-psx -Target D:/workspace/beetle-psx` (`beetle-psx` is ignored
-by the framework's `.gitignore`). Build the oracle with the pack:
+psx-beetle on Windows (since 2026-12-15): this port has its own patched Beetle copy in
+`analysis/oracle/beetle-psx-src` (gitignored): `libretro/beetle-psx-libretro` at 5759277b plus the framework's 7
+`psxrecomp/docs/beetle_*.patch` hooks (order: `psxrecomp/docs/beetle-linux.md`), `libmednafen_psx.a` built with the
+pack's `mingw32-make platform=mingw_x86_64 STATIC_LINKING=1 HAVE_LIGHTREC=0`. `psxrecomp/beetle-psx` is a junction to it
+(`beetle-psx` is ignored by the framework's `.gitignore`). The old checkout shared by the ports is gone; don't build
+into another port's copy. In a new checkout or worktree make the junction with
+`New-Item -ItemType Junction -Path psxrecomp/beetle-psx -Target <repo>/analysis/oracle/beetle-psx-src`.
+Build the oracle with the pack:
 
 ```bash
 source ~/.local/share/retcomm/toolchains/cmake-clang-v1/latest/env.sh
@@ -201,8 +203,8 @@ It does not cover compiled overlay code, the governor, Vulkan or scene functions
   each skills release. A new worktree doesn't get them from git, so copy them in too, and name them in every
   Codex brief.
 - **Learn from SF2 and SF3.** The skills hold the general lessons; the SF2 and SF3 ports hold the working code
-  (local clones: `D:/workspace/_syphon-filter-2-recomp` and
-  `D:/workspace/_syphon-filter-3-recomp/syphon-filter-3-recomp`). Before porting or fixing a feature they already
+  (local clones next to this one: `../_syphon-filter-2-recomp` and
+  `../_syphon-filter-3-recomp/syphon-filter-3-recomp`). Before porting or fixing a feature they already
   have, read their `src/sf2_*.c` / `src/sf3_*.c` module, `CHANGELOG.md`, briefs and reports, `docs/RELEASING.md`,
   and the local `why.md` and `scratchpad.md` there. Copy their code as `sf1_*.c` and find each hook site in SF1 by
   byte pattern (the `eidetic-engine` skill's `find_sites.py`), never by SF2/SF3 address.
