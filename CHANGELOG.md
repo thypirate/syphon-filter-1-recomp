@@ -44,6 +44,11 @@ launcher.
   or fog twice, along with the HUD. The second museum level's room flickered darker, up to ten times a second even when
   standing still; the park's fog flashed brighter now and then; and the see-through parts of the HUD flickered. Each
   layer is now drawn once.
+- **No more HUD blink with Smooth Motion.** Now and then, for example while running in the first subway level, two
+  in-between frames were drawn without the HUD: the radar, armor and weapon went off for a moment. They now stay on.
+- **Radar markers and HUD bars no longer slide from one place to another with Smooth Motion.** When the bar at the
+  radar's edge that shows a direction changed sides, or a new bar such as DANGER appeared under ARMOR, the in-between
+  frames slid it over from the place of another bar. Such pieces now change with the game's own frames.
 
 ### Changed
 
