@@ -588,7 +588,8 @@ static int s_post_swapped;   /* this frame's own lists replaced the stand-in */
 static Tri s_hud[HUD_CAP], s_hud_next[HUD_CAP];
 static uint32_t s_nhud, s_nhud_next;
 static uint8_t s_hud_lists, s_hud_next_lists, s_hud_rel;
-static uint8_t s_hud_from; /* the stand-in's first list index in its own frame (its s_post_list) */
+static uint8_t s_hud_from, s_hud_next_from; /* the first list index of each in its own frame */
+static uint32_t s_nown; /* how many of s_hud_next the frame walked itself, before its seal (post_own) */
 static struct { uint64_t lists, tris, late, ended, full, prefilled, swapped; } s_postc;
 /* The frame's after-seal lists are over (the next frame's first list, or the next seal): they become the stand-in. */
 static void post_end(void) {
@@ -596,8 +597,30 @@ static void post_end(void) {
     memcpy(s_hud, s_hud_next, (size_t)s_nhud_next * sizeof *s_hud);
     s_nhud = s_nhud_next;
     s_hud_lists = s_hud_next_lists;
-    s_hud_from = s_post_list;
+    s_hud_from = s_hud_next_from;
     s_post = NULL;
+}
+/* The lists after the scene that the frame walked before its seal start the set that becomes the next frame's stand-in;
+ * lists it still sends after the seal follow them (post_list). Without them that stand-in was empty or partial, and when
+ * the next frame's lists were late, both its in-betweens lacked the HUD (SUBWAY level save, running: the whole HUD
+ * blinked off; 2026-12-28). None when one of them draws tagged geometry (the scope's view) or outside the frame's area,
+ * as in post_list. */
+static void post_own(const Rec* r) {
+    s_nown = 0;
+    s_hud_next_from = s_post_list;
+    for (uint32_t i = 0; i < s_post_base; i++) {
+        const Tri* t = &r->tris[i];
+        if (t->list <= r->main_list) continue;
+        if (s_nown == HUD_CAP || t->ax != r->ax || t->ay != r->ay || t->tok[0] || t->tok[1] || t->tok[2]) {
+            s_nown = 0;
+            s_hud_next_from = s_post_list;
+            break;
+        }
+        if (!s_nown) s_hud_next_from = t->list;
+        s_hud_next[s_nown] = *t;
+        s_hud_next[s_nown++].list = (uint8_t)(t->list - s_hud_next_from);
+    }
+    s_nhud_next = s_nown;
 }
 /* At the seal: the sealed record gets the previous frame's after-seal set as a stand-in. Heavier scenes keep the GPU
  * busy longer, so libgpu sends the HUD later: in SUBWAY2 a whole vblank after the seal, after the first in-between
@@ -631,20 +654,20 @@ static void post_prefill(Rec* r) {
     r->ntris += n;
     if (n) s_postc.prefilled++;
     s_post_swapped = 0;
-    s_nhud_next = 0;
     s_hud_next_lists = s_hud_rel = 0;
+    post_own(r);
 }
 /* Under the record's lock (post 1): replace the stand-in with this frame's lists collected so far, or append the
  * newest list after a replacement. 0 when the provider already uses the record (post 2): the stand-in stays. */
 static int post_store(Rec* r, uint32_t from) {
     int st = 0;
     if (!atomic_compare_exchange_strong(&r->post, &st, 1)) return 0;
-    if (!s_post_swapped) { r->ntris = s_post_base; from = 0; }
+    if (!s_post_swapped) { r->ntris = s_post_base; from = s_nown; }
     if (r->ntris + (s_nhud_next - from) > MAX_TRIS) { atomic_store(&r->post, 0); s_postc.full++; return 0; }
     for (uint32_t i = from; i < s_nhud_next; i++) {
         Tri* t = &r->tris[r->ntris++];
         *t = s_hud_next[i];
-        t->list = (uint8_t)(s_post_list + s_hud_next[i].list);
+        t->list = (uint8_t)(s_hud_next_from + s_hud_next[i].list);
     }
     atomic_store(&r->post, 0);
     if (!s_post_swapped) s_postc.swapped++;
@@ -670,7 +693,7 @@ static int post_list(uint32_t n0) {
     const uint32_t m = n < HUD_CAP - s_nhud_next ? n : HUD_CAP - s_nhud_next;
     for (uint32_t i = 0; i < m; i++) {
         s_hud_next[s_nhud_next + i] = s_fill->tris[n0 + i];
-        s_hud_next[s_nhud_next + i].list = rel;
+        s_hud_next[s_nhud_next + i].list = (uint8_t)(s_post_list - s_hud_next_from + rel);
     }
     s_nhud_next += m;
     if (m < n) s_postc.full++;
@@ -1031,6 +1054,14 @@ static int same_shape(const Tri* a, const Tri* b) {
     return 1;
 }
 static uint64_t s_shape_rejects;
+/* After the scene (the HUD) an untextured piece has no partner more than HUD_JUMP px away. With look and shape alone
+ * a direction bar at the radar's edge slid in from the place of the bar beside it (20 to 28 px), and a new bar of
+ * the ARMOR / DANGER display slid down from the one above it (15 px). Such a piece is drawn as the newer frame has
+ * it. In the level saves (2026-12-28) those jumps were 14 px or more; a piece still the same one moved 10 px or less
+ * in a game frame, apart from a few radar blips during fast turns, which then step with the game. SF3 tests the
+ * nearest piece of any shape instead; tried here, it gave the two halves of a small quad different partners and tore
+ * it. The scene's own flat pieces (particles) keep FIELD_MAX. */
+#define HUD_JUMP 12
 static const Tri* pair_old(const Rec* old, const Tri* t) {
     const Tri* best = NULL;
     int best_d = (int)FIELD_MAX + 1, replaced = 0;
@@ -1056,6 +1087,7 @@ static const Tri* pair_old(const Rec* old, const Tri* t) {
             if (!d) break;
         }
     }
+    if (best_d > HUD_JUMP && t->list > old->main_list && t->kind == 1 && !t->textured) return NULL;
     return replaced && best_d ? NULL : best;
 }
 
