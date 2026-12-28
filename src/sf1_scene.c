@@ -150,9 +150,42 @@ static void lq_check(void) {
     if (psx_mod_read_word(s_lq_p + 8) == s_lq_w2 && s_lq_w2 != s_lq_w0) s_halves_moved++;
     s_lq_p = 0;
 }
+/* The camera of each room the frame draws, for the cut test (camera_cut): during the face loop the GTE holds the room's
+ * view matrix, its rows scaled for the screen (gte_focal). r: the rows made unit length; at: the camera's place in the
+ * room's coordinates. Not the backdrop's: it goes with the camera. */
+#define ROOM_CAMS 128
+typedef struct { uint32_t room, inst, call; int view; float r[9], at[3]; } RoomCam;
+static RoomCam s_cams[ROOM_CAMS]; /* this frame's, one per renderer call */
+static uint32_t s_ncams, s_cam_call;
+static int background_model(void);
+static void room_cam(const struct CPUState* cpu) {
+    if (s_cam_call == s_call || s_ncams >= ROOM_CAMS) return;
+    s_cam_call = s_call;
+    if (background_model()) return;
+    const uint32_t* g = cpu->gte_ctrl;
+    const int16_t m[9] = {(int16_t)g[0], (int16_t)(g[0] >> 16), (int16_t)g[1], (int16_t)(g[1] >> 16), (int16_t)g[2],
+                          (int16_t)(g[2] >> 16), (int16_t)g[3], (int16_t)(g[3] >> 16), (int16_t)g[4]};
+    RoomCam* c = &s_cams[s_ncams];
+    memset(c, 0, sizeof *c);
+    for (int i = 0; i < 3; i++) {
+        const float n = sqrtf((float)m[3 * i] * m[3 * i] + (float)m[3 * i + 1] * m[3 * i + 1] +
+                              (float)m[3 * i + 2] * m[3 * i + 2]);
+        if (n < 1) return;
+        const float t = (float)(int32_t)g[5 + i] * 4096.0f / n;
+        for (int j = 0; j < 3; j++) {
+            c->r[3 * i + j] = m[3 * i + j] / n;
+            c->at[j] -= c->r[3 * i + j] * t;
+        }
+    }
+    c->room = s_room;
+    c->inst = s_room_a3;
+    c->call = s_call;
+    s_ncams++;
+}
 static void world_face(struct CPUState* cpu, uint32_t a) { /* 0x8001E60C: the flag-sum test, records in t0 t1 t2 t9 */
     (void)a;
     if (!on()) return;
+    room_cam(cpu);
     lq_check();
     (void)cache_get(cpu->gpr[T0], &s_face[0]);
     (void)cache_get(cpu->gpr[T1], &s_face[1]);
@@ -167,13 +200,14 @@ static void world_face(struct CPUState* cpu, uint32_t a) { /* 0x8001E60C: the fl
  * depth test or write). SF1 has no quad-half relink (see world_quad), so the three link sites are all. Registered with
  * psx_game_register_pgxp_instruction, so the mark holds with Smooth Motion off. [SF2 sf2_scene.c, same scheme] */
 #define BACKGROUND_TYPE_BYTE 0x1F8003F7u
+static int background_model(void) { return psx_mod_read_byte(BACKGROUND_TYPE_BYTE) == 0xF0u; }
 static int background_mark_enabled(void) {
     return gr_backend() == GR_BACKEND_OPENGL && gl_renderer_get_pgxp_depth();
 }
 static uint64_t s_bg_marked;
 /* 0x800D4D04 (triangle) / 0x800D4E34 / 0x800D4E64 (quads): sw s3,0(t0), packet s3 complete, t0 its OT entry. */
 static void mark_background_packet(const struct CPUState* cpu, uint32_t address) {
-    if (psx_mod_read_byte(BACKGROUND_TYPE_BYTE) != 0xF0u || cpu->gpr[T0] - cpu->gpr[S4] != 0x1FF8u) return;
+    if (!background_model() || cpu->gpr[T0] - cpu->gpr[S4] != 0x1FF8u) return;
     const unsigned corners = (address & 0x1FFFFFFFu) == 0x0D4D04u ? 3 : 4;
     const uint32_t packet = cpu->gpr[S3];
     for (unsigned i = 0; i < corners; i++)
@@ -373,6 +407,8 @@ typedef struct {
     _Atomic int post;          /* SF1 after-seal lists (post_lists): 0 open, 1 being appended, 2 closed (in use) */
     uint32_t ntris, dropped, unsupported;
     uint32_t camera_handoff;   /* orbit handoff generation at capture */
+    uint32_t ncams;
+    RoomCam cams[ROOM_CAMS];
     int16_t ax, ay;            /* the frame's buffer: draw area holding most triangles */
     int16_t win[4];            /* the window inside the frame (its clip: x0 y0 x1 y1, frame-relative); win[2] 0: none */
     uint8_t main_list;         /* the list holding most projected triangles (the 3D scene; SF3: list 3) */
@@ -891,11 +927,22 @@ static void ev(char c, uint32_t a, uint32_t b) {
     s_ev[s_nev % EV_CAP].pres = s_presents; s_nev++;
 }
 
+/* The first n of s_cams into the sealed record, each with its view. A call without one drew nothing (or into both). */
+static void cams_store(Rec* r, uint32_t n) {
+    r->ncams = 0;
+    for (uint32_t i = 0; i < n; i++) {
+        const int v = call_view(s_cams[i].call);
+        if (v < 0) continue;
+        s_cams[i].view = v;
+        r->cams[r->ncams++] = s_cams[i];
+    }
+}
 static void frame_end(struct CPUState* cpu, uint32_t a) {
     (void)cpu;
     (void)a;
     if (!on() || !s_rec || !s_fill) {
         s_nstage = s_nderiv = s_nsub_sources = s_sub_source = 0;
+        s_ncams = s_cam_call = 0;
         memset(s_call_view, 0, s_call);
         s_call = 1;
         if (++s_sub_gen == 0) s_sub_gen = 1;
@@ -915,6 +962,8 @@ static void frame_end(struct CPUState* cpu, uint32_t a) {
     r->nsub_sources = s_nsub_sources;
     memcpy(r->sub_sources, s_sub_sources, (size_t)s_nsub_sources * sizeof *s_sub_sources);
     seal(r);
+    cams_store(r, s_ncams);
+    s_ncams = s_cam_call = 0;
     post_prefill(r); /* SF1: the previous frame's HUD until this frame's arrives (post_list) */
     s_nstage = s_nderiv = 0;
     memset(s_call_view, 0, s_call);
@@ -942,7 +991,7 @@ static int s_k, s_hold = 3, s_hold_count;
 static struct {
     uint64_t calls, repeated, rendered, wide, near, fixed, kept, paired, pair_moved, no_pair, screen2d, wrong_area, area_slide, area_slide_drawn, slide_bands, unsupported, render_failed, cut;
     uint64_t post_busy; /* SF1: in-betweens not drawn because a record was being appended to (post_list) */
-    uint64_t handoff_cuts;
+    uint64_t handoff_cuts, jump_cuts;
     uint64_t verts, verts_lerped;
     uint64_t build_ns, gpu_ns, max_ns;
     uint64_t depth; /* in-between triangles drawn with the selective depth test */
@@ -2349,6 +2398,36 @@ static int provider(void* user, int x, int y, int w, int h, int repeated, int cr
     }
     return provider_k(s_k, r > 0 ? 0 : r == -1 ? 1 : 2, r > 0);
 }
+/* A cut between two cameras that look at the same rooms. Most of the scene pairs up then (render_pair refuses only a
+ * pair with few partners), and each in-between drew a view from halfway between the cameras (MUSEUM, the shot after a
+ * failed mission, 2026-12-28). So the camera itself is compared, in the coordinates of each room both frames drew. A
+ * room can move too (a train's surroundings): the camera jumped only when it did so against every shared room of a view.
+ * Measured per game frame on the 20 level saves: play turns the camera by up to 20 degrees and moves it by up to 277
+ * units (one lone step in PARK; 143 else). Cuts turned it by 72 degrees or more, and moved it by 443 units or more. The
+ * mouse has no such limit: while it can aim, a turn counts only with a move that the aiming view does not make (99
+ * units at most, as the scope opens). [SF2 sf2_scene.c, same scheme, limits measured per game] */
+#define CUT_TURN_COS 0.7071f   /* 45 degrees */
+#define CUT_MOVE 600.0f       /* units */
+#define CUT_MOUSE_MOVE 200.0f /* with the turn, while the mouse can aim */
+static int s_mouse_aim;       /* the Mouse Aim option is on */
+static int s_jump_cut_on = 1; /* debug: mod_cmd sf1_scene jc0/jc1 */
+static int camera_cut(const Rec* old, const Rec* nw) {
+    int seen = 0, stayed = 0; /* bit per view: has a room both frames drew; the camera did not jump against one of them */
+    for (uint32_t i = 0; i < nw->ncams; i++) {
+        const RoomCam* n = &nw->cams[i];
+        for (uint32_t j = 0; j < old->ncams; j++) {
+            const RoomCam* o = &old->cams[j];
+            if (o->room != n->room || o->inst != n->inst || o->view != n->view) continue;
+            float trace = 0, move = 0;
+            for (int k = 0; k < 9; k++) trace += o->r[k] * n->r[k];
+            for (int k = 0; k < 3; k++) move += (o->at[k] - n->at[k]) * (o->at[k] - n->at[k]);
+            const int turned = (trace - 1) / 2 < CUT_TURN_COS && (!s_mouse_aim || move > CUT_MOUSE_MOVE * CUT_MOUSE_MOVE);
+            seen |= 1 << n->view;
+            if (!turned && move <= CUT_MOVE * CUT_MOVE) stayed |= 1 << n->view;
+        }
+    }
+    return (seen & ~stayed) != 0;
+}
 /* 1: an in-between was drawn; -1: wrong display area; 0: another refusal. */
 static int provider_draw(int x, int y, int w, int h, int crop[4]) {
     const uint64_t seq = atomic_load(&s_rt_latest);
@@ -2401,6 +2480,11 @@ static int provider_draw(int x, int y, int w, int h, int crop[4]) {
     if (nw->camera_handoff != old->camera_handoff) {
         s_pv.cut++;
         s_pv.handoff_cuts++;
+        return 0;
+    }
+    if (s_jump_cut_on && camera_cut(old, nw)) {
+        s_pv.cut++;
+        s_pv.jump_cuts++;
         return 0;
     }
     const double alpha = (double)s_k / (double)s_hold;
@@ -2559,14 +2643,15 @@ static int command(const char* args, char* reply, int cap) {
                         (unsigned long long)s_sprs.quads, (unsigned long long)s_sprs.bound,
                         (unsigned long long)s_sprs.no_proj, (unsigned long long)s_sprs.full,
                         (unsigned long long)s_sprs.faded, (unsigned long long)s_sprs.died);
+    if (!strncmp(args, "jc", 2) && (args[2] == '0' || args[2] == '1')) s_jump_cut_on = args[2] == '1';
     if (!strcmp(args, "pv"))
         return snprintf(reply, (size_t)cap, "{\"calls\":%llu,\"repeated\":%llu,\"rendered\":%llu,\"cut\":%llu,"
-                        "\"handoff_cuts\":%llu,"
+                        "\"handoff_cuts\":%llu,\"jump_cuts\":%llu,"
                         "\"render_failed\":%llu,\"screen2d\":%llu,\"build_us\":%llu,\"gpu_us\":%llu,\"max_us\":%llu,"
                         "\"depth\":%llu,\"wrong_area\":%llu,\"area_slide\":%llu,\"area_slide_drawn\":%llu,\"slide_bands\":%llu,\"unsupported\":%llu}",
                         (unsigned long long)s_pv.calls, (unsigned long long)s_pv.repeated,
                         (unsigned long long)s_pv.rendered, (unsigned long long)s_pv.cut,
-                        (unsigned long long)s_pv.handoff_cuts,
+                        (unsigned long long)s_pv.handoff_cuts, (unsigned long long)s_pv.jump_cuts,
                         (unsigned long long)s_pv.render_failed, (unsigned long long)s_pv.screen2d,
                         (unsigned long long)(s_pv.build_ns / 1000), (unsigned long long)(s_pv.gpu_ns / 1000),
                         (unsigned long long)(s_pv.max_ns / 1000), (unsigned long long)s_pv.depth,
@@ -2634,6 +2719,10 @@ static void activate(void) {
     if (e && *e) s_on = *e == '1';
     const char* gv = getenv("SF1_SMOOTH_GOVERNOR"); /* 0: draw every in-between (A/B of the time budget) */
     if (gv && *gv) s_gov_on = *gv != '0';
+    char aim[8] = "";
+    const char* mouse = getenv("SF1_MOUSE_AIM"); /* as sf1_mouse_aim.c reads it */
+    (void)psx_mod_option_value("sf1.enhancement.mouse-aim", "mouse-aim", "aim", aim, sizeof aim);
+    s_mouse_aim = mouse && (!strcmp(mouse, "0") || !strcmp(mouse, "1")) ? *mouse == '1' : !strcmp(aim, "on");
     if (!on()) return;
     if (!s_rec) {
         s_rec = (Rec*)calloc(SLOTS, sizeof(Rec));
