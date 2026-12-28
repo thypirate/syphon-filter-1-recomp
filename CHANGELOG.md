@@ -49,6 +49,9 @@ launcher.
 - **Radar markers and HUD bars no longer slide from one place to another with Smooth Motion.** When the bar at the
   radar's edge that shows a direction changed sides, or a new bar such as DANGER appeared under ARMOR, the in-between
   frames slid it over from the place of another bar. Such pieces now change with the game's own frames.
+- **No more broken pictures at a camera cut with Smooth Motion.** When the view jumped to another camera in the same
+  place, for example after a failed mission in the museum, two in-between frames showed a torn view from between the two
+  cameras. The old view now stays until the game shows the new one.
 
 ### Changed
 
