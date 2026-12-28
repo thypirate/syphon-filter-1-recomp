@@ -1,8 +1,11 @@
 # AGENTS.md
 
-Guidance for coding agents (Codex and others) working in this repository. `CLAUDE.md` has the full detail: build
-commands, runtime facts, layout and rules. Where the two differ, `CLAUDE.md` wins. The owner's instructions and the
-current task come before both.
+Guidance for coding agents (Codex, GitHub Copilot, OpenCode and others) working in this repository. `CLAUDE.md` has the
+full detail: build commands, runtime facts, layout and rules. Where the two differ, `CLAUDE.md` wins. The owner's
+instructions and the current task come before both.
+
+Roles: Claude, Codex, GitHub Copilot and OpenCode can all implement. Only Claude and Codex plan and review. Only Codex
+does refinement.
 
 ## What this repo is
 
@@ -52,17 +55,17 @@ Claude Code also works in this repo, often at the same time. To avoid stepping o
 
 - Work in your own git worktree and branch (`git worktree add ../sf1-<task>-tree -b <type>/<task> main`), with
   your own build folder inside it.
-- Use your own debug port. Codex: **4650-4669**. Claude uses the rest of 4600-4699. SF2 sessions use 4500-4599,
-  SF3 sessions 43xx/44xx.
+- Use your own debug port. Codex: **4650-4669**. Copilot: **4670-4679**. OpenCode: **4680-4689**. Claude uses the
+  rest of 4600-4699. SF2 sessions use 4500-4599, SF3 sessions 43xx/44xx.
 - Load the `ps1-recomp` and `eidetic-engine` skills from `.agents/skills/` before you start. They are
   gitignored copies, so a new worktree needs them copied in (the brief says when they are there).
 - Learn from the SF2 and SF3 ports before porting or fixing a feature they already have: the brief gives the local
   clone paths and the files to read (their `src/sf2_*.c` / `src/sf3_*.c` module, briefs and reports,
   `CHANGELOG.md`, `why.md`). Copy their code as `sf1_*.c` and find each hook site in SF1 by byte pattern, never by
   SF2/SF3 address.
-- Each task comes with a brief from Claude or the owner: goal, files you own, savestates, done criteria. Don't edit
+- Each task comes with a brief from Claude, Codex or the owner: goal, files you own, savestates, done criteria. Don't edit
   files outside your brief; if you must, say so in your report.
 - Deliverable: the diff, a short report (findings with evidence, before/after numbers, open questions) and, for
-  runtime changes, a zip build for the owner to playtest. Claude reviews the diff; the owner OKs it.
+  runtime changes, a zip build for the owner to playtest. Claude or Codex reviews the diff; the owner OKs it.
 - Write findings into a report file in your worktree's `analysis/<task>/`, not into the shared `scratchpad.md`.
 - Only kill processes you started. Run the game muted and with the controller blocked (see `CLAUDE.md`).
