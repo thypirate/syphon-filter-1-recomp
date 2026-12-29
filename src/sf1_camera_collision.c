@@ -37,10 +37,8 @@
  * Comments below that name places (Kabul, Tokyo, the men's room, the sewer, slot numbers) are SF3's and SF2's
  * evidence for each rule; the constants are theirs, unchanged.
  * Debug server: mod_cmd sf1_camera "" (state), "0"/"1"/"2" (off/on/measure only), "l" (last updates), "v" (pivot,
- * eye, drawn eye), "m", "s"+"f<n>" (face snapshot), "t0"/"t1" (Steady), "o"/"n" (smoothing), "p<units>" (pacing),
- * "k<units>" (nearest distance), "e" (eye recovered from the drawn matrix vs the camera's), "r" (object holder counts;
- * "r<reg>" picks the register), "x" (raw matrices), "z<percent>" (force a fixed pull-in, 0 = off: which updates
- * reach the screen). */
+ * eye, drawn eye), "m", "s"+"f<n>" (face snapshot), "t0"/"t1" (Steady), "p<units>" (pacing),
+ * "k<units>" (nearest distance). */
 #include "cpu_state.h"
 #include "mod_plugins.h"
 #include <math.h>
@@ -55,64 +53,10 @@
 #define HUD_HIDDEN 0x04000400u
 #define ID "sf1.camera-collision"
 
-typedef struct {
-    double x, y, z;
-} Vec;
-static Vec add(Vec a, Vec b) { return (Vec){a.x + b.x, a.y + b.y, a.z + b.z}; }
-static Vec sub(Vec a, Vec b) { return (Vec){a.x - b.x, a.y - b.y, a.z - b.z}; }
-static Vec scale(Vec a, double s) { return (Vec){a.x * s, a.y * s, a.z * s}; }
-static double dot(Vec a, Vec b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
-static Vec cross(Vec a, Vec b) {
-    return (Vec){a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
-}
-
 static int enabled;
 static uint32_t runs, hits;
 static double fraction = 1.0, shown = -1;
 static int settle;
-static int ram(uint32_t p, uint32_t size) { return !(p & 3) && p >= 0x80000000u && p <= 0x80200000u - size; }
-static Vec read_pos(uint32_t p) {
-    return (Vec){(int32_t)psx_mod_read_word(p), (int32_t)psx_mod_read_word(p + 4),
-                 (int32_t)psx_mod_read_word(p + 8)};
-}
-
-
-/* Squared distance from a point to a finite triangle, including its edges. */
-static double edge_dist2(Vec point, Vec a, Vec b) {
-    Vec edge = sub(b, a), delta = sub(point, a);
-    double len2 = dot(edge, edge);
-    if (len2 > 0)
-        delta = sub(delta, scale(edge, fmax(0, fmin(1, dot(delta, edge) / len2))));
-    return dot(delta, delta);
-}
-static double face_dist2(Vec p, Vec a, Vec b, Vec c, Vec normal) {
-    Vec ap = sub(p, a);
-    if (dot(cross(sub(b, a), ap), normal) >= 0 && dot(cross(sub(c, b), sub(p, b)), normal) >= 0 &&
-        dot(cross(sub(a, c), sub(p, c)), normal) >= 0) {
-        double height = dot(normal, ap);
-        return height * height / dot(normal, normal);
-    }
-    return fmin(edge_dist2(p, a, b), fmin(edge_dist2(p, b, c), edge_dist2(p, c, a)));
-}
-
-/* Exact pivot->eye segment against one triangle, either side: the fraction of
- * the segment where it passes through the face, or `limit` if it does not. */
-static double crossing(Vec pivot, Vec ray, Vec a, Vec b, Vec c, double limit) {
-    Vec e1 = sub(b, a), e2 = sub(c, a), p = cross(ray, e2);
-    double det = dot(e1, p);
-    if (fabs(det) < 1e-9)
-        return limit;
-    Vec s = sub(pivot, a);
-    double u = dot(s, p) / det;
-    if (u < 0 || u > 1)
-        return limit;
-    Vec q = cross(s, e1);
-    double v = dot(ray, q) / det;
-    if (v < 0 || u + v > 1)
-        return limit;
-    double t = dot(e2, q) / det;
-    return t >= 0 && t < limit ? t : limit;
-}
 
 /* Near-plane clearance the camera keeps from real faces (edges included, so a
  * building corner is only as wide as it is). A wall the player stands closer
@@ -122,11 +66,9 @@ static double crossing(Vec pivot, Vec ray, Vec a, Vec b, Vec c, double limit) {
  * versions extended walls past their listed faces, which made the camera snap
  * in at building corners; the renderer faces now cover the camera segment. */
 #define MARGIN 40.0
-#define LOOKAHEAD 2.0     /* camera updates (0.1 s) */
-#define EASE_IN 30.0      /* units per camera update (20/s) towards a nearer wall */
 #define EASE_OUT 24.0     /* units per update back out */
 #define SETTLE_UPDATES 4  /* updates (0.2 s) before easing back out */
-#define LOOKAHEAD2 4.0    /* smoothing 1: anticipate further, so a wall arrives as an ease, not a snap */
+#define LOOKAHEAD2 4.0    /* updates (0.2 s): anticipate, so a wall arrives as an ease, not a snap */
 #define EASE_IN2 40.0
 #define OUT_RATE 6.0      /* units per update: the game camera is pulling out (its walk bob is +-5) */
 #define STEADY_OUT 8.0    /* steady camera: at most this many units per update back out (160/s) */
@@ -161,13 +103,14 @@ static struct {
     uint32_t due;
 } plans[PACE_PLANS];
 static unsigned plan_count, plan_misses;
-static int smoothing = 1; /* 0 = the first easing (debug command 'o'), 1 = follows the game camera ('n') */
 /* Steady camera (launcher option, off by default): turning in a corridor, the game's own camera pulls in
  * whenever it swings towards a wall and springs back out right after, ~200 units every ~2 s, which reads as
  * the walls and floor shaking. Steady follows the game's distance at a limited rate (in STEADY_IN, out
  * STEADY_OUT per update, after holding STEADY_HOLD updates once a wall pulled it in), so it can stay further out
  * than the game's camera where the extended ray is clear; a wall still clamps it at once. See apply_camera. */
 static int steady;
+#define SF_CAMERA_STEADY_ENV "SF1_STEADY_CAMERA"
+#include "sf_camera_collision.h"
 /* SF2 only: the camera never comes nearer the follow pivot (the player's head) than this, unless the game's own camera
  * already is. With SF3's rules alone, backing into a wall or standing against a tree pulled the view to 0-24 units
  * from the pivot: inside the player's head, the player not drawn at all (SF2 measure-only sweep, 2026-12-11: AIRBASE,
@@ -177,58 +120,15 @@ static int steady;
  * behind such a wall, as the original camera was; see `unclearable` in apply_camera). Debug 'k<units>' (k0 = SF3
  * behaviour), env SF1_CAMERA_MIN. */
 static double min_dist = 48.0;
-#define STEP 8.0
-#define MAX_TESTED 1024
-/* The faces near the camera this update (SF1 has no actor list: ACTOR_FACES only sizes the array as in SF2). */
-typedef struct {
-    Vec vertices[4];
-    unsigned count;
-} WallFace;
-#define ACTOR_FACES 512
-#define SCENE_FACES 1024
-static WallFace faces[ACTOR_FACES + SCENE_FACES];
-static unsigned face_count, actor_face_count;
-static Vec follow_pivot;
-
-/* Every world polygon passes 0x800D4BAC after its vertices are transformed and before any culling, polygons off
- * screen included. A wall the camera has backed into is often no longer drawn (it is behind or around the camera),
- * so gathered faces are cached for CACHE_AGE updates (3 s), keyed by their world position, over an area REACH
- * around the camera segment: the wall was drawn while the camera approached it. */
-#define CACHE_SLOTS 4096 /* open addressing; power of two */
-#define CACHE_AGE 60
-#define REACH 512.0
-#define OBJECT_AGE 10 /* updates (0.5 s): objects such as doors can move */
-typedef struct {
-    uint32_t key[3], seen, object;
-    WallFace face;
-} CacheEntry;
-static CacheEntry cache[CACHE_SLOTS];
-static uint32_t updates = 1; /* camera update counter; 0 marks an empty slot */
-static int box_valid;
-static Vec box_lo, box_hi;
-
-static volatile int clear_request;
-static int cache_live(const CacheEntry* e) {
-    return e->seen && updates - e->seen <= (e->object ? OBJECT_AGE : CACHE_AGE);
-}
-static void cache_clear(void) { memset(cache, 0, sizeof cache); }
-static Vec read_vertex(uint32_t p) {
-    return (Vec){(int16_t)psx_mod_read_half(p), (int16_t)psx_mod_read_half(p + 2), (int16_t)psx_mod_read_half(p + 4)};
-}
-static int16_t lo16(uint32_t w) { return (int16_t)(w & 0xFFFFu); }
-static int16_t hi16(uint32_t w) { return (int16_t)(w >> 16); }
 /* World-screen matrix of the frame (snapshot after 0x800CD35C builds it): view = M * world / 4096 + T. Its inverse
  * turns any renderer's view-space vertex back into the camera's world space, whatever chunk or object matrix the
  * GTE held (SF1's world chunks carry their own rotation, so the GTE matrix is not the camera's as in SF2). */
 static double cam_m[9], cam_inv[9], cam_t[3];
-static uint32_t snap_words[8]; /* debug 'x' */
 static int cam_valid;
 static uint32_t object_faces, world_faces, bad_records;
-static uint32_t holder_s1, holder_s4, objects_seen;
 /* 0x800D39D8: the world renderer loads the camera's world-screen matrix (rows scaled by the projection) for a
  * chunk: the matrix the frame is drawn with. Its inverse serves every face of the frame. */
 static Vec drawn_eye;
-static uint32_t drawn_count, drawn_words[8];
 static void world_matrix(struct CPUState* cpu, uint32_t pc) {
     (void)cpu;
     (void)pc;
@@ -236,7 +136,7 @@ static void world_matrix(struct CPUState* cpu, uint32_t pc) {
         return;
     uint32_t w[8];
     for (int i = 0; i < 8; i++)
-        drawn_words[i] = w[i] = psx_mod_read_word(VIEW_MATRIX + 4u * (uint32_t)i);
+        w[i] = psx_mod_read_word(VIEW_MATRIX + 4u * (uint32_t)i);
     const double m[9] = {lo16(w[0]), hi16(w[0]), lo16(w[1]), hi16(w[1]), lo16(w[2]), hi16(w[2]),
                          lo16(w[3]), hi16(w[3]), lo16(w[4])};
     const double det = m[0] * (m[4] * m[8] - m[5] * m[7]) - m[1] * (m[3] * m[8] - m[5] * m[6]) +
@@ -249,11 +149,9 @@ static void world_matrix(struct CPUState* cpu, uint32_t pc) {
                            (m[3] * m[7] - m[4] * m[6]) * k, (m[1] * m[6] - m[0] * m[7]) * k, (m[0] * m[4] - m[1] * m[3]) * k};
     drawn_eye = (Vec){-(inv[0] * t[0] + inv[1] * t[1] + inv[2] * t[2]), -(inv[3] * t[0] + inv[4] * t[1] + inv[5] * t[2]),
                       -(inv[6] * t[0] + inv[7] * t[1] + inv[8] * t[2])};
-    drawn_count++;
     memcpy(cam_m, m, sizeof m);
     memcpy(cam_inv, inv, sizeof inv);
     memcpy(cam_t, t, sizeof t);
-    memcpy(snap_words, w, sizeof w);
     cam_valid = 1;
 }
 /* A vertex as the GTE transforms it (matrix c0-c4, translation c5-c7) back into world space. */
@@ -271,30 +169,10 @@ static uint32_t face_key(Vec v) {
     return (uint32_t)((int32_t)lround(v.x) >> 2) * 73856093u ^ (uint32_t)((int32_t)lround(v.y) >> 2) * 19349663u ^
            (uint32_t)((int32_t)lround(v.z) >> 2) * 83492791u;
 }
-static void cache_add(const WallFace* f, uint32_t k0, uint32_t k1, uint32_t k2, uint32_t object) {
-    Vec lo = f->vertices[0], hi = lo;
-    for (unsigned j = 1; j < f->count; j++) {
-        Vec v = f->vertices[j];
-        lo = (Vec){fmin(lo.x, v.x), fmin(lo.y, v.y), fmin(lo.z, v.z)};
-        hi = (Vec){fmax(hi.x, v.x), fmax(hi.y, v.y), fmax(hi.z, v.z)};
-    }
-    if (hi.x < box_lo.x || lo.x > box_hi.x || hi.y < box_lo.y || lo.y > box_hi.y || hi.z < box_lo.z ||
-        lo.z > box_hi.z)
-        return;
-    uint32_t h = (k0 * 0x9E3779B1u) ^ (k1 * 0x85EBCA77u) ^ (k2 * 0xC2B2AE3Du);
-    for (unsigned probe = 0; probe < 32; probe++) {
-        CacheEntry* e = &cache[(h + probe) & (CACHE_SLOTS - 1)];
-        int same = e->seen && e->key[0] == k0 && e->key[1] == k1 && e->key[2] == k2;
-        if (same || !cache_live(e)) {
-            e->key[0] = k0, e->key[1] = k1, e->key[2] = k2;
-            e->face = *f; /* refresh: a moving polygon keeps its latest position */
-            e->seen = updates;
-            e->object = object;
-            return;
-        }
-    }
-}
-/* 0x800D4BAC: t0/t1/t2 (and t9 for a quad, t8 = [v1+0x3B0] < 0) point at 12-byte records from v1; their sources
+/* Every world polygon passes 0x800D4BAC after its vertices are transformed and before any culling, polygons off
+ * screen included. The faces are cached (see sf_camera_collision.h), keyed by their world position.
+ *
+ * 0x800D4BAC: t0/t1/t2 (and t9 for a quad, t8 = [v1+0x3B0] < 0) point at 12-byte records from v1; their sources
  * are 8 bytes each from s2 (as in sf1_near_clip.c). The source vertex is chunk-local; the GTE holds the chunk's
  * matrix and translation (see the header). Keys are the world position, so a chunk drawn again keeps its slots. */
 static void render_face(struct CPUState* cpu, uint32_t pc) {
@@ -322,14 +200,9 @@ static void render_face(struct CPUState* cpu, uint32_t pc) {
  * registers. Carried objects (the instance's +0x18 = the character holding it, see sf1_character_geometry.c) are
  * not scenery: a rifle cached beside the pivot pulled SF2's camera into the body for a second. */
 static int attached_object; /* the object being drawn is carried by a character */
-static int holder_reg = 17; /* the caller's register holding the instance: s1 (0x800CED08 reads [s1+0xA]); debug 'r' */
 static void object_begin(struct CPUState* cpu, uint32_t pc) {
     (void)pc;
-    const uint32_t a = cpu->gpr[17], b = cpu->gpr[20];
-    objects_seen++;
-    holder_s1 += ram(a, 0x1c) && psx_mod_read_word(a + 0x18) != 0;
-    holder_s4 += ram(b, 0x1c) && psx_mod_read_word(b + 0x18) != 0;
-    const uint32_t instance = cpu->gpr[holder_reg];
+    const uint32_t instance = cpu->gpr[17];
     attached_object = ram(instance, 0x1c) && psx_mod_read_word(instance + 0x18) != 0;
 }
 static void object_face(struct CPUState* cpu, uint32_t pc) {
@@ -351,10 +224,10 @@ static void object_face(struct CPUState* cpu, uint32_t pc) {
     cache_add(&f, face_key(f.vertices[0]), face_key(f.vertices[1]), face_key(f.vertices[2]), 1);
 }
 
-/* The cached renderer faces near the pivot, for this update. */
+/* The cached renderer faces near the pivot, for this update (SF1 has no actor list: ACTOR_FACES only sizes the array
+ * as in SF2). */
 static void gather_faces(void) {
     face_count = 0;
-    actor_face_count = 0;
     for (unsigned i = 0; i < CACHE_SLOTS && face_count < ACTOR_FACES + SCENE_FACES; i++) {
         if (!cache_live(&cache[i]))
             continue;
@@ -374,55 +247,6 @@ static void gather_faces(void) {
     }
 }
 
-/* How far along pivot->eye (0..1) the camera may go: stop at the first face
- * the segment really crosses, then back off until the camera is MARGIN units
- * from every wall (a wall the player is already closer to is tolerated at 0.9x
- * her own distance). */
-static double clear_limit(Vec pivot, Vec ray) {
-    const double len = sqrt(dot(ray, ray));
-    double limit = 1;
-    for (unsigned i = 0; i < face_count; ++i) {
-        const Vec* v = faces[i].vertices;
-        limit = crossing(pivot, ray, v[0], v[1], v[2], limit);
-        if (faces[i].count == 4)
-            limit = crossing(pivot, ray, v[0], v[2], v[3], limit);
-    }
-    static struct {
-        Vec a, b, c, n;
-        double need2;
-    } near[MAX_TESTED];
-    unsigned near_count = 0;
-    const Vec eye = add(pivot, ray);
-    const Vec lo = {fmin(pivot.x, eye.x) - MARGIN, fmin(pivot.y, eye.y) - MARGIN, fmin(pivot.z, eye.z) - MARGIN};
-    const Vec hi = {fmax(pivot.x, eye.x) + MARGIN, fmax(pivot.y, eye.y) + MARGIN, fmax(pivot.z, eye.z) + MARGIN};
-    for (unsigned i = 0; i < face_count; ++i) {
-        const Vec* v = faces[i].vertices;
-        for (unsigned k = 1; k + 1 < faces[i].count && near_count < MAX_TESTED; k++) {
-            Vec a = v[0], b = v[k], c = v[k + 1]; /* (0,1,2), and (0,2,3) for a quad */
-            Vec n = cross(sub(b, a), sub(c, a));
-            double n2 = dot(n, n);
-            if (n2 < 1 || n.y * n.y > 0.8 * n2) /* floors and flat ceilings; slopes count */
-                continue;
-            if (fmax(a.x, fmax(b.x, c.x)) < lo.x || fmin(a.x, fmin(b.x, c.x)) > hi.x ||
-                fmax(a.y, fmax(b.y, c.y)) < lo.y || fmin(a.y, fmin(b.y, c.y)) > hi.y ||
-                fmax(a.z, fmax(b.z, c.z)) < lo.z || fmin(a.z, fmin(b.z, c.z)) > hi.z)
-                continue;
-            near[near_count].a = a, near[near_count].b = b, near[near_count].c = c, near[near_count].n = n;
-            near[near_count++].need2 = fmin(MARGIN * MARGIN, 0.81 * face_dist2(pivot, a, b, c, n));
-        }
-    }
-    double t = limit < 1 ? limit - STEP / len : 1;
-    for (; t > 0; t -= STEP / len) {
-        const Vec at = add(pivot, scale(ray, t));
-        unsigned j = 0;
-        while (j < near_count && face_dist2(at, near[j].a, near[j].b, near[j].c, near[j].n) >= near[j].need2)
-            j++;
-        if (j == near_count)
-            break;
-    }
-    return fmax(0, t);
-}
-
 /* Last camera updates for the debug command: ray length, hard wall limit and
  * the distance shown, in game units (tuning the smoothing needs the sequence). */
 typedef struct {
@@ -433,11 +257,9 @@ typedef struct {
 static Trace trace[16];
 /* Debug snapshot of one update's faces, pivot and eye ('s' requests, 'f' reads). */
 static WallFace snap_faces[ACTOR_FACES + SCENE_FACES];
-static unsigned snap_count, snap_actor;
+static unsigned snap_count;
 static Vec snap_pivot, snap_eye;
 static volatile int snap_request;
-static uint32_t calls, ctl_gp_view, last_ctl; /* debug 'e' */
-static double force_fraction; /* debug 'e', 'w' */
 static void apply_camera(struct CPUState* cpu, uint32_t pc) {
     (void)pc;
     /* 0x8001FCA0, in the camera update 0x8001FB0C (s0 = camera controller, s1 = [[s0]] = the camera transform): the
@@ -446,10 +268,8 @@ static void apply_camera(struct CPUState* cpu, uint32_t pc) {
     if (!enabled)
         return;
     const uint32_t ctl = cpu->gpr[16], camera = cpu->gpr[17];
-    calls++;
-    last_ctl = ctl;
-    ctl_gp_view = cpu->gpr[28] + VIEW_GP;
-    uint32_t view = psx_mod_read_word(ctl_gp_view);
+    (void)ctl;
+    uint32_t view = psx_mod_read_word(cpu->gpr[28] + VIEW_GP);
     if (ram(view, 4))
         view = psx_mod_read_word(view);
     if (!ram(ctl, 0x130) || !ram(camera, 0x24) || !ram(view, 4) || psx_mod_read_word(view) != camera ||
@@ -492,8 +312,8 @@ static void apply_camera(struct CPUState* cpu, uint32_t pc) {
                    fmax(follow_pivot.z, eye.z) + reach};
     box_valid = 1;
     const double len = sqrt(len2);
-    const double limit = clear_limit(follow_pivot, ray);
-    /* Where the view will be in LOOKAHEAD updates if it keeps moving: start
+    const double limit = clear_limit_at(follow_pivot, ray, MARGIN);
+    /* Where the view will be in LOOKAHEAD2 updates if it keeps moving: start
      * easing in now when a wall is coming, instead of jumping at it later. */
     static Vec prev_pivot, prev_eye;
     static int have_prev;
@@ -506,24 +326,24 @@ static void apply_camera(struct CPUState* cpu, uint32_t pc) {
     /* shown < 0: the view was reset (load, cut, no camera for a while): the previous pivot and eye are stale,
      * so no prediction this update. */
     if (have_prev && shown >= 0 && dot(sub(follow_pivot, prev_pivot), sub(follow_pivot, prev_pivot)) < 200.0 * 200.0) {
-        const double steps = smoothing ? LOOKAHEAD2 : LOOKAHEAD;
+        const double steps = LOOKAHEAD2;
         p2 = add(follow_pivot, scale(sub(follow_pivot, prev_pivot), steps));
         const Vec e2 = add(eye, scale(sub(eye, prev_eye), steps));
         r2 = sub(e2, p2);
         have_ahead = 1;
-        const double f = clear_limit(p2, r2);
+        const double f = clear_limit_at(p2, r2, MARGIN);
         ahead = f * sqrt(dot(r2, r2));
         if (f > 0.1 && f < 1 && ahead >= min_dist) /* near 0: the predicted pivot is inside scenery, not a wall behind it */
             ahead_hit = ahead;
         if (pace_rate > 0)
             for (int k = 1; k <= PACE_STEPS; k++) {
-                if (smoothing && k == (int)LOOKAHEAD2) {
+                if (k == (int)LOOKAHEAD2) {
                     pred[k] = ahead_hit;
                     continue;
                 }
                 const Vec pk = add(follow_pivot, scale(sub(follow_pivot, prev_pivot), k));
                 const Vec rk = sub(add(eye, scale(sub(eye, prev_eye), k)), pk);
-                const double fk = clear_limit(pk, rk);
+                const double fk = clear_limit_at(pk, rk, MARGIN);
                 if (fk > 0.1 && fk < 1 && fk * sqrt(dot(rk, rk)) >= min_dist) /* as ahead_hit; and see unclearable below */
                     pred[k] = fk * sqrt(dot(rk, rk));
             }
@@ -534,7 +354,6 @@ static void apply_camera(struct CPUState* cpu, uint32_t pc) {
     if (snap_request) {
         memcpy(snap_faces, faces, sizeof faces);
         snap_count = face_count;
-        snap_actor = actor_face_count;
         snap_pivot = follow_pivot;
         snap_eye = eye;
         snap_request = 0;
@@ -561,19 +380,7 @@ static void apply_camera(struct CPUState* cpu, uint32_t pc) {
     const double wall = unclearable ? fmin(len, min_dist) : limit * len;
     double target;
     const double before = shown;
-    if (smoothing == 0) {
-        /* Anticipation pulls in at most halfway: a predicted wall that never comes
-         * must not park the camera at the player's head. */
-        target = fmin(wall, fmax(ahead, 0.5 * wall));
-        if (shown < 0)
-            shown = len;
-        if (target < shown)
-            shown = fmax(target, shown - EASE_IN);
-        else if (++settle > SETTLE_UPDATES)
-            shown = fmin(target, shown + EASE_OUT);
-        if (target < shown + 1)
-            settle = 0;
-    } else {
+    {
         /* The game's own camera pumps in and out by itself (turning in a
          * corridor swings it between ~350 and ~140 units every ~2 s); moving
          * against that, or standing still while it moves, is what reads as the
@@ -625,7 +432,7 @@ static void apply_camera(struct CPUState* cpu, uint32_t pc) {
         const double out = since_pull < STEADY_HOLD ? 0 : fmin(STEADY_OUT, 0.5 * (since_pull - STEADY_HOLD + 1));
         double want = len < before ? fmax(len, before - STEADY_IN) : fmin(len, before + out);
         if (want > len) { /* the extended ray; an unclearable wall (see wall above) eases to min_dist */
-            const double clear = want * clear_limit(follow_pivot, scale(ray, want / len));
+            const double clear = want * clear_limit_at(follow_pivot, scale(ray, want / len), MARGIN);
             want = min_dist > 0 && clear < min_dist ? fmax(min_dist, fmin(len, before) - EASE_IN2) : clear;
         } else
             want = unclearable ? fmin(want, fmax(wall, before - EASE_IN2)) : fmin(want, wall);
@@ -638,7 +445,8 @@ static void apply_camera(struct CPUState* cpu, uint32_t pc) {
             const Vec r8 = add(ray, scale(sub(r2, ray), STEADY_AHEAD / LOOKAHEAD2));
             const double l8 = sqrt(dot(r8, r8));
             if (l8 > 32) {
-                const double f = clear_limit(follow_pivot, scale(r8, fmax(want, before) / l8));
+                const double f =
+                    clear_limit_at(follow_pivot, scale(r8, fmax(want, before) / l8), MARGIN);
                 if (f > 0.1 && f < 1 && f * fmax(want, before) >= min_dist)
                     want = fmin(want, fmax(fmax(f * fmax(want, before), 0.5 * want), before - STEADY_EASE));
             }
@@ -701,13 +509,11 @@ static void apply_camera(struct CPUState* cpu, uint32_t pc) {
     if (min_dist > 0)
         shown = fmax(shown, fmin(len, min_dist));
     fraction = steady ? shown / len : fmin(1, shown / len);
-    trace[(runs - 1) & 15] = (Trace){runs - 1, (int)len, (int)wall, (int)shown, (int)fmin(smoothing ? ahead_hit : ahead, 9999),
+    trace[(runs - 1) & 15] = (Trace){runs - 1, (int)len, (int)wall, (int)shown, (int)fmin(ahead_hit, 9999),
                                      {(int)pred[1], (int)pred[2], (int)pred[3], (int)pred[4], (int)pred[5], (int)pred[6]},
                                      (int)fmin(pace, 9999),
                                      {(int)follow_pivot.x, (int)follow_pivot.y, (int)follow_pivot.z}, {(int)eye.x, (int)eye.y, (int)eye.z},
                                      {(int)drawn_eye.x, (int)drawn_eye.y, (int)drawn_eye.z}};
-    if (force_fraction > 0) /* debug 'z<percent>': a fixed pull-in, to see which updates reach the screen */
-        fraction = force_fraction;
     if (fabs(fraction - 1) < 1e-4 || enabled == 2) /* 2 = measure only (debug command) */
         return;
     Vec corrected = add(follow_pivot, scale(ray, fraction));
@@ -716,40 +522,6 @@ static void apply_camera(struct CPUState* cpu, uint32_t pc) {
     psx_mod_write_word(camera + 0x1c, (uint32_t)(int32_t)lround(corrected.z));
 }
 static int command(const char* args, char* reply, int cap) {
-    if (args && args[0] == 'x') { /* raw matrices: snapshot after the follow build, at the world draw, the two copies */
-        int n = 0;
-        const uint32_t* src[2] = {snap_words, drawn_words};
-        for (int k = 0; k < 4 && n < cap; k++) {
-            n += snprintf(reply + n, (size_t)(cap - n), "%s", k ? "|" : "");
-            for (int i = 0; i < 8 && n < cap; i++) {
-                const uint32_t v = k < 2 ? src[k][i] : psx_mod_read_word((k == 2 ? 0x8012DB60u : 0x8012FD48u) + 4u * (uint32_t)i);
-                n += snprintf(reply + n, (size_t)(cap - n), i < 5 ? "%d,%d," : "%d,", i < 5 ? lo16(v) : (int32_t)v, hi16(v));
-            }
-        }
-        return n;
-    }
-    if (args && args[0] == 'z') {
-        force_fraction = atof(args + 1) / 100.0;
-        return snprintf(reply, (size_t)cap, "{\"force\":%g}", force_fraction);
-    }
-    if (args && args[0] == 'e') { /* the eye recovered from the matrix snapshot (-M^-1 T) and the eye itself */
-        const Vec e = {-(cam_inv[0] * cam_t[0] + cam_inv[1] * cam_t[1] + cam_inv[2] * cam_t[2]),
-                       -(cam_inv[3] * cam_t[0] + cam_inv[4] * cam_t[1] + cam_inv[5] * cam_t[2]),
-                       -(cam_inv[6] * cam_t[0] + cam_inv[7] * cam_t[1] + cam_inv[8] * cam_t[2])};
-        uint32_t v = psx_mod_read_word(ctl_gp_view);
-        v = ram(v, 4) ? psx_mod_read_word(v) : 0;
-        v = ram(v, 4) ? psx_mod_read_word(v) : 0;
-        const Vec g = ram(v, 0x24) ? read_pos(v + 0x14) : (Vec){0, 0, 0};
-        return snprintf(reply, (size_t)cap, "{\"calls\":%u,\"ctl\":\"%08X\",\"valid\":%d,\"from_matrix\":[%d,%d,%d],\"eye\":[%d,%d,%d],\"pivot\":[%d,%d,%d]}",
-                        calls, last_ctl, cam_valid, (int)lround(e.x), (int)lround(e.y), (int)lround(e.z), (int)g.x, (int)g.y, (int)g.z,
-                        (int)follow_pivot.x, (int)follow_pivot.y, (int)follow_pivot.z);
-    }
-    if (args && args[0] == 'r') { /* objects drawn, and how many had a holder at [s1+0x18] / [s4+0x18]; r17 / r20 picks */
-        if (args[1] >= '0' && args[1] <= '9')
-            holder_reg = atoi(args + 1) & 31;
-        return snprintf(reply, (size_t)cap, "{\"objects\":%u,\"s1\":%u,\"s4\":%u,\"reg\":%d}", objects_seen, holder_s1,
-                        holder_s4, holder_reg);
-    }
     if (args && args[0] == 'k' && args[1] >= '0' && args[1] <= '9') { /* nearest camera distance to the pivot, 0 = off */
         min_dist = atof(args + 1);
         return snprintf(reply, (size_t)cap, "{\"min\":%g}", min_dist);
@@ -757,10 +529,6 @@ static int command(const char* args, char* reply, int cap) {
     if (args && args[0] == 't' && (args[1] == '0' || args[1] == '1')) { /* steady camera off / on */
         steady = args[1] == '1';
         return snprintf(reply, (size_t)cap, "{\"steady\":%d}", steady);
-    }
-    if (args && (args[0] == 'o' || args[0] == 'n')) { /* smoothing: o = first easing, n = follows the game */
-        smoothing = args[0] == 'n';
-        return snprintf(reply, (size_t)cap, "{\"smoothing\":%d}", smoothing);
     }
     if (args && args[0] == 'p' && args[1] >= '0' && args[1] <= '9') { /* pacing step threshold, units (0 = off) */
         pace_rate = atof(args + 1);
@@ -811,8 +579,8 @@ static int command(const char* args, char* reply, int cap) {
     }
     if (args && args[0] == 'f') { /* faces of the last update: index ARG.. as x,y,z lists */
         unsigned i = (unsigned)atoi(args + 1);
-        int n = snprintf(reply, (size_t)cap, "{\"count\":%u,\"actor\":%u,\"pivot\":[%d,%d,%d],\"eye\":[%d,%d,%d],\"f\":[",
-                         snap_count, snap_actor, (int)snap_pivot.x, (int)snap_pivot.y, (int)snap_pivot.z,
+        int n = snprintf(reply, (size_t)cap, "{\"count\":%u,\"pivot\":[%d,%d,%d],\"eye\":[%d,%d,%d],\"f\":[",
+                         snap_count, (int)snap_pivot.x, (int)snap_pivot.y, (int)snap_pivot.z,
                          (int)snap_eye.x, (int)snap_eye.y, (int)snap_eye.z);
         for (unsigned k = 0; k < 6 && i + k < snap_count && n < cap; k++) {
             const WallFace* w = &snap_faces[i + k];
@@ -828,25 +596,13 @@ static int command(const char* args, char* reply, int cap) {
         return n;
     }
     return snprintf(reply, (size_t)cap, "{\"enabled\":%d,\"steady\":%d,\"frac\":%d,\"runs\":%u,\"hits\":%u,\"faces\":%u,\"objects\":%u,"
-                    "\"world\":%u,\"bad\":%u,\"actor_faces\":%u}",
+                    "\"world\":%u,\"bad\":%u}",
                     enabled, steady, (int)lround(4096 * fraction), runs, hits, face_count, object_faces, world_faces,
-                    bad_records, actor_face_count);
-}
-static void read_steady(void) {
-    /* SF1_STEADY_CAMERA (1 / 0) overrides the launcher for a test run */
-    steady = psx_mod_option_bool(psx_mod_option_is("camera", "steady"), "SF1_STEADY_CAMERA");
-}
-static int option_changed(const char* option_id, const char* value) {
-    (void)option_id;
-    (void)value;
-    read_steady();
-    return 1;
+                    bad_records);
 }
 static void activate(void) {
     const char* e = getenv("SF1_CAMERA_COLLISION");
     enabled = !e || e[0] != '0'; /* on by default; SF1_CAMERA_COLLISION=0 = original camera */
-    e = getenv("SF1_CAMERA_SMOOTHING");
-    smoothing = !e || e[0] != '0'; /* SF1_CAMERA_SMOOTHING=0 = the first easing (A/B) */
     e = getenv("SF1_CAMERA_MIN"); /* nearest camera distance to the pivot in units, 0 = none (SF3 behaviour) */
     if (e && *e)
         min_dist = atof(e);

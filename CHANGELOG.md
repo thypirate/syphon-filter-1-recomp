@@ -95,6 +95,10 @@ launcher.
 - **An unused A/B test switch is gone from the Smooth Motion code.** `SF1_CLIP_BOX` was only there to compare a fix
   with the picture before it, and nothing used it any more. No change in play: the fix stays on.
 
+- **Camera collision code is shared.** The camera wall-collision helpers now come from
+  `port-common/sf-engine/sf_camera_collision.h`; play behaviour is unchanged. Unused smoothing and probe modes
+  are no longer part of this module.
+
 - **No console logo in the launcher.** The launcher no longer shows the PlayStation shapes next to the game title, and
   the build kit no longer carries official box art, disc art or console logos for other consoles.
 
