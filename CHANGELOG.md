@@ -11,101 +11,66 @@ launcher.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-29
+
 ### Added
 
-- **New in-game menu.** F10, Ctrl+L, or Select + L3 on a controller now opens a full menu in the game's own style: metal
-  frame, grid and scope, drawn for this port in coarse pixels. Five pages: Display (fullscreen, window size, scanlines,
-  smoothing, dithering), Graphics (renderer, internal resolution, PGXP, antialiasing, CRT filter), Audio (volume), Game
-  (Smooth Motion, picture shape, steady geometry) and System (pause, restart, return to the launcher, quit). L1 and R1
-  change page, and the mouse works too. Changes are saved and show in the launcher. Some settings restart the game when
-  the menu closes, and the menu says so at the bottom: save first. The menu needs the OpenGL renderer; the others keep
-  the small one.
-- **Save states screen in the same style.** F7 shows the slots in the menu's metal frame, with the selected slot's
-  picture in the scope window. The keys and buttons are the same as before.
-- **Launcher in the same style.** The launcher, its settings and the first-start setup that builds the game from your
-  disc use the menu's frame, grid, colours and font. Everything is where it was.
+- **New in-game menu.** F10, Ctrl+L, or Select + L3 on a controller opens a full menu in the game's own style: Display,
+  Graphics, Audio, Game and System. Changes are saved. Some settings restart the game when the menu closes, and the menu
+  says so: save first. It needs the OpenGL renderer; the others keep the small menu.
+- **Save states screen in the same style.** F7 shows the slots, with a picture of the selected one. The keys and buttons
+  are the same as before.
+- **Launcher in the same style.** The launcher, its settings and the first-start setup match the menu. Everything is
+  where it was.
 
 ### Fixed
 
-- **Smooth Motion works again at very high resolutions.** Above 16x the original resolution, for example 4K with 2x
-  supersampling or 8K, it switched itself off without a message and the game ran at 20 fps. The in-between frames are
-  now drawn there too, as many as the graphics card has time for.
-- **Sound no longer cuts out when the PC falls slightly behind.** When drawing took a little too long (a high internal
-  resolution, a slower graphics card or a busy PC), the game could run 1 to 5% slow without dropping any in-between
-  frame, and the sound could cut out. It now skips an in-between frame as soon as it is one frame late, so
-  the game and its sound catch up.
-- **Where saves live.** `BUILD_FROM_DISC.txt` and the last line `build_from_disc.sh` prints said saves live in
-  `build-release/`. Memory cards and save states are in `saves/` at the top of the kit; `build-release/` holds the
-  settings.
-- **Thin diagonal HUD lines no longer shimmer with Smooth Motion.** At an internal resolution of 2x or more, the
-  in-between frames drew the line from an item's name to the item (for example from "Flak Jacket" to its crate)
-  slightly beside where the game frames have it. It now lands on the same pixels.
-- **No more flicker of the whole picture with Smooth Motion.** Some in-between frames drew the game's full-screen shade
-  or fog twice, along with the HUD. The second museum level's room flickered darker, up to ten times a second even when
-  standing still; the park's fog flashed brighter now and then; and the see-through parts of the HUD flickered. Each
-  layer is now drawn once.
-- **No more HUD blink with Smooth Motion.** Now and then, for example while running in the first subway level, two
-  in-between frames were drawn without the HUD: the radar, armor and weapon went off for a moment. They now stay on.
-- **Radar markers and HUD bars no longer slide from one place to another with Smooth Motion.** When the bar at the
-  radar's edge that shows a direction changed sides, or a new bar such as DANGER appeared under ARMOR, the in-between
-  frames slid it over from the place of another bar. Such pieces now change with the game's own frames.
-- **The mission clock's digits stay in line with Smooth Motion.** While the clock moved to its place at the start of a
-  level, the in-between frames could slide a digit over from the one beside it, so digits overlapped or swapped places
-  for a moment. Letters and digits on the HUD now move only together with their label.
-- **No more broken pictures at a camera cut with Smooth Motion.** When the view jumped to another camera in the same
-  place, for example after a failed mission in the museum, two in-between frames showed a torn view from between the two
-  cameras. The old view now stays until the game shows the new one.
-- **Walls close to the camera no longer lose their edge with Smooth Motion.** When the camera was right beside a wall, the
-  in-between frames could leave out the part of the wall nearest to it, so a strip at the side of the picture flickered.
-  They now draw the wall up to the edge, as the game's own frames do.
-- **No more black moment at the start of the cave level.** In its opening scene, a wall that the original game never
-  draws covered the whole picture for a moment, so the scene flickered or went black. It is no longer drawn there.
+- **Smooth Motion works again at very high resolutions.** Above 16x the original resolution, for example at 8K, it
+  switched itself off and the game ran at 20 fps.
+- **Sound no longer cuts out when the PC falls slightly behind.** The game could run 1 to 5% slow. It now skips an
+  in-between frame sooner, so game and sound catch up.
+- **Where saves live.** The kit's texts named the wrong folder. Memory cards and save states are in `saves/` at the top
+  of the kit; `build-release/` holds the settings.
+- **Thin diagonal HUD lines no longer shimmer with Smooth Motion.** This showed at 2x internal resolution or more, on
+  the line from an item's name to the item.
+- **No more flicker of the whole picture with Smooth Motion.** The second museum level flickered darker, the park's fog
+  flashed brighter, and see-through parts of the HUD flickered.
+- **No more HUD blink with Smooth Motion.** The radar, armor and weapon could go off for a moment, for example in the
+  first subway level.
+- **Radar markers and HUD bars no longer slide from one place to another with Smooth Motion.** This showed when a radar
+  marker changed sides or a bar such as DANGER appeared.
+- **The mission clock's digits stay in line with Smooth Motion.** At the start of a level, digits could overlap or swap
+  places for a moment.
+- **No more broken pictures at a camera cut with Smooth Motion.** A torn view could show for a moment, for example after
+  a failed mission in the museum.
+- **Walls close to the camera no longer lose their edge with Smooth Motion.** A strip at the side of the picture could
+  flicker right beside a wall.
+- **No more black moment at the start of the cave level.** A wall that the original game never draws covered the picture
+  for a moment.
 
 ### Changed
 
-- **The experimental Anchored and Smooth character modes are gone.** Corrected remains the default. If you used Original,
-  choose it again once under Mods > Character Geometry > Characters.
-- **No folder window after a build.** When the Windows build finishes, the game's folder no longer opens in Explorer.
-  The build window still shows where the game is.
-
-- **Framework updated to PSXRecomp 08520b96.** When the game writes the same display mode again (most games do it
-  every frame), the renderer no longer stops to wait for the game. The setup program can build the game without a
-  window (`--prepare`), for RecompLauncher. Test runs: injected debug input now hands Player 1 back as a neutral pad
-  when it ends, so a held direction no longer carries into a savestate.
-
-- **Options are read with the framework's helpers.** The game reads its launcher options through PSXRecomp's shared
-  option helpers instead of its own copies of the same code. Every option does what it did before. For test runs,
-  `SF1_WIDESCREEN` now takes the same values as the other ports: `16_9`, `16:9`, `21_9` or `fit`.
-
-- **Colour presets come from a shared repository.** The eight post-effect files (Polish, Vivid, Cinematic, Crisp)
-  now live in [psx-port-common](https://github.com/thypirate/psx-port-common), MIT, a submodule at `port-common/`.
-  The build copies them into `shaders/`, and kits ship them there as before. The presets look the same.
-  `git submodule update --init --recursive` fetches it.
-
-- **Engine enhancements come from a shared source.** Character geometry, widescreen, near clip, mouse aim and the
-  right-stick camera now use one shared copy in [psx-port-common](https://github.com/thypirate/psx-port-common)
-  (`port-common/sf-engine/`, the modules this game uses); this repository keeps only the game's own table of
-  addresses and values. The mod manifests are written from shared templates (`port-common/tools/sf_manifests.py`,
-  values in `mods/preloaded/sf_engine_manifests.toml`). Every option does what it did before.
-
-- **Release kits come from the shared pipeline in psx-port-common.** The kit scripts, the player scripts (`Build_From_Disc.cmd`, `build_from_disc.sh`, `play.sh`) and the release workflow are now one shared copy; this port keeps only its values in `packaging/port.env`. The player scripts pick up fixes the other ports already had: `build_from_disc.sh` also takes `--bios=`, `--disc` and `--disc=`, and `play.sh` takes `--bios`.
-
-- **Unused developer debug commands removed from the scene module.** Scene debug subcommands and counters that no test script used are gone, along with the per-frame bookkeeping they needed. No change in play; the commands the test scripts use reply as before.
-
-- **Part of the Smooth Motion code is now shared with the other ports.** The functions of the scene module that are
-  the same in all four games, or differ in a line or two, moved to `port-common/smooth-motion/`. Those that only Syphon
-  Filter 2 has the same way moved to `port-common/sf-engine/sf_smooth_scene.h`. No change in play: the compiler makes the
-  same machine code for the module as before.
-
-- **An unused A/B test switch is gone from the Smooth Motion code.** `SF1_CLIP_BOX` was only there to compare a fix
-  with the picture before it, and nothing used it any more. No change in play: the fix stays on.
-
-- **Camera collision code is shared.** The camera wall-collision helpers now come from
-  `port-common/sf-engine/sf_camera_collision.h`; play behaviour is unchanged. Unused smoothing and probe modes
-  are no longer part of this module.
-
-- **No console logo in the launcher.** The launcher no longer shows the PlayStation shapes next to the game title, and
-  the build kit no longer carries official box art, disc art or console logos for other consoles.
+- **The experimental Anchored and Smooth character modes are gone.** Corrected remains the default. If you used
+  Original, choose it again once under Mods > Character Geometry > Characters.
+- **No folder window after a build.** Explorer no longer opens when the Windows build finishes. The build window still
+  shows where the game is.
+- **Framework updated to PSXRecomp 08520b96.** The renderer waits less for the game, and RecompLauncher can build the
+  game without a window (`--prepare`).
+- **Options are read with the framework's helpers.** Every option does what it did before; `SF1_WIDESCREEN` now takes
+  the same values as in the other ports.
+- **Colour presets come from a shared repository.** They look the same and now live in
+  [psx-port-common](https://github.com/thypirate/psx-port-common).
+- **Engine enhancements come from a shared source.** No change in play.
+- **Release kits come from the shared pipeline in psx-port-common.** `build_from_disc.sh` now also takes `--bios=`,
+  `--disc` and `--disc=`, and `play.sh` takes `--bios`.
+- **Unused developer debug commands removed from the scene module.** No change in play.
+- **Part of the Smooth Motion code is now shared with the other ports.** No change in play.
+- **An unused A/B test switch is gone from the Smooth Motion code.** It was `SF1_CLIP_BOX`. No change in play.
+- **Camera collision code is shared.** No change in play.
+- **Shorter descriptions on the Mods page.** The variables for test runs are listed in `docs/TESTING.md` and work as
+  before.
+- **No console logo in the launcher.** The PlayStation shapes are gone, and the build kit no longer carries official box
+  art, disc art or console logos for other consoles.
 
 ## [0.5.0] - 2026-12-23
 

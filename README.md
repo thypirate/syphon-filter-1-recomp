@@ -6,7 +6,7 @@ Static recompilation of **Syphon Filter** (USA v1.1, SCUS-94240) built on
 
 > [!NOTE]
 > Unofficial port (latest release:
-> [v0.5.0](https://github.com/thypirate/syphon-filter-1-recomp/releases/tag/v0.5.0)). **The whole game is playable
+> [v0.6.0](https://github.com/thypirate/syphon-filter-1-recomp/releases/tag/v0.6.0)). **The whole game is playable
 > from start to finish.** You need your own copy of the game, which is not included. A BIOS dump of your own console
 > is recommended; without one the free OpenBIOS is used.
 
@@ -24,12 +24,13 @@ Static recompilation of **Syphon Filter** (USA v1.1, SCUS-94240) built on
   a run through all 20 levels nothing was left to the interpreter.
 - **Controller**: DualShock analog stick. Save states work.
 - **Disc check**: USA v1.1 (SCUS-94240). The build checks the dump's checksum and refuses other versions.
-- **Released**: [v0.5.0](../../releases/tag/v0.5.0), build kits for Windows, Linux and macOS.
+- **Released**: [v0.6.0](../../releases/tag/v0.6.0), build kits for Windows, Linux and macOS.
 
 # Features
 
 The features of the [Syphon Filter 2](https://github.com/thypirate/syphon-filter-2-recomp) and
-[Syphon Filter 3](https://github.com/thypirate/syphon-filter-3-recomp) ports, set in the game's launcher:
+[Syphon Filter 3](https://github.com/thypirate/syphon-filter-3-recomp) ports. You set them in the game's launcher, and
+most of them in the in-game menu too:
 
 - **High resolution**, windowed or fullscreen.
 - **Widescreen up to 21:9** in gameplay (16:9 by default). Story movies fill the width of the screen.
@@ -37,6 +38,8 @@ The features of the [Syphon Filter 2](https://github.com/thypirate/syphon-filter
 - **Smooth graphics**: no more PS1 wobble or warped textures.
 - **Smarter camera**: it no longer looks through walls, and walls and floors next to it stay drawn.
 - **Look settings**: stable texture filtering, fine dither, a polish shader and cleaner movies.
+- **In-game menu** in the game's own style (F10, Ctrl+L or Select+L3): display, graphics, audio, game and system
+  pages. The full menu needs the OpenGL renderer; other renderers keep the small menu.
 - **Right-stick camera**, optional.
 - **Mouse aim and remappable controls**, both optional.
 
@@ -57,7 +60,8 @@ You need:
   [OpenBIOS](https://github.com/grumpycoders/pcsx-redux) (a free PS1 BIOS) is used.
 
 - Windows 10 or later (64-bit) and about 3 GB of free disk space. There are also Linux and macOS kits.
-  The macOS kit works on an Apple M1 (first mission played); the Linux kit is untested for this game.
+  The macOS kit was played on an Apple M1 (first mission, with an earlier version); the Linux kit is untested for
+  this game.
 
 Get the newest build kit from the [Releases](../../releases) page (on Windows,
 `SyphonFilter-vX.Y.Z-windows-x64-build-kit.zip`). A kit is not the game: it is the source plus a launcher that builds
