@@ -14,23 +14,21 @@
  * the collar. O: every face vertex's exact position is within 1 px of its integer word and the in-between pairing
  * matches, so it is not a wrong PGXP value; precise culling + weld + depth change only ~200 pixels of the frame.
  * Face box (4x capture, mean abs difference against PGXP off, frames +565/+580 of the cutscene save): corrected
- * 16.7/14.4, anchored 17.8/13.4, original 5.3/7.2 (original's rest is the world's correction). Original keeps the
- * PS1 face but steps a pixel at a time, which at 1440p reads as a wobbling face; a weld of the corners the PS1 puts
- * on one pixel changed nothing measurable (16.7). The owner compared original, anchored and corrected side by side
- * and chose corrected, the SF2/SF3 default.
+ * 16.7/14.4, original 5.3/7.2 (original's rest is the world's correction). Original keeps the PS1 face but steps a
+ * pixel at a time, which at 1440p reads as a wobbling face; a weld of the corners the PS1 puts on one pixel changed
+ * nothing measurable (16.7). The owner compared original and corrected side by side and chose corrected, the SF2/SF3
+ * default.
  *
- * The other modes act on every vertex the character renderers store into a packet (swc2 SXY0..2), right after
- * each store (hook PC = the instruction after the swc2; words read from SF1's EXE):
+ * Vertex hooks run on each swc2 SXY0..2 packet store (hook PC = the instruction after the swc2; words read from
+ * SF1's EXE):
  *   A: 0x800D2050/205C/2068 -> s4+0x08/0x14/0x20      0x800D2100/2108/2110 -> s4+0x08/0x10/0x18
  *      0x800D2158 (flat)    -> s4+0x08/0x0C/0x10
  *   B: 0x800D2784/278C/2794 -> s4+0x08/0x10/0x18      0x800D283C (flat)    -> s4+0x08/0x0C/0x10
- * "original" snaps each one back onto the PS1 pixel while keeping its GTE depth (exact PS1 shape, perspective-
- * correct textures); "anchored" and "smooth" are experimental variants (below).
- * The launcher's Mods > Character Geometry > "mode" option picks corrected / original / anchored / smooth; its
- * "weld" option switches the PGXP vertex weld (gpu.h). Both can change on a running game. For test runs
- * SF1_CHAR_GEOMETRY (corrected / original / anchor / smooth) and SF1_CHAR_PGXP=1 (corrected) override the mode,
- * SF1_CHAR_EXPAND the smooth growth, SF1_CHAR_DEPTH=0/1 the character depth test, PSX_PGXP_WELD the weld and
- * PSX_PGXP_CULLING the culling. Inert without geometry correction.
+ * "character_mode" picks corrected or original geometry; original snaps each vertex onto the PS1 pixel while
+ * keeping its GTE depth (exact PS1 shape, perspective-correct textures). The "weld" option switches the PGXP vertex
+ * weld. For test runs SF1_CHAR_GEOMETRY accepts corrected / original, SF1_CHAR_PGXP=1 selects corrected,
+ * SF1_CHAR_DEPTH=0/1 controls the character depth test, and PSX_PGXP_WELD / PSX_PGXP_CULLING control the weld /
+ * culling. Inert without geometry correction.
  *
  * The code is shared by SF1, SF2 and SF3: port-common/sf-engine/sf_character_geometry.c. This file holds SF1's
  * values: hook sites, registers, packet offsets and names. */
@@ -51,8 +49,6 @@
  * triangles land interleaved with the body's, i.e. sorted per triangle like the body, not as one unit. Without the
  * marks the character-only test could not sort a gun against the body holding it. */
 static const sf_character_geometry_site k_sites[] = {
-    {0x800D1BE0u, 0x27BDFFB0u, SF_CG_ANCHOR, 0}, /* draw entry A */
-    {0x800D2424u, 0x27BDFFB0u, SF_CG_ANCHOR, 0}, /* draw entry B */
     {0x800D2050u, 0xAE88000Cu, SF_CG_VERTEX, 0}, /* sw $t0,0xc($s4)  */
     {0x800D205Cu, 0xAE890018u, SF_CG_VERTEX, 1}, /* sw $t1,0x18($s4) */
     {0x800D2068u, 0xA68A0024u, SF_CG_VERTEX, 2}, /* sh $t2,0x24($s4) */
@@ -75,7 +71,6 @@ static const sf_character_geometry_config k_sf1_character_geometry = {
     .package_text = "sf1.enhancement.character-geometry 1.0",
     .env_pgxp = "SF1_CHAR_PGXP",
     .env_geometry = "SF1_CHAR_GEOMETRY",
-    .env_expand = "SF1_CHAR_EXPAND",
     .env_depth = "SF1_CHAR_DEPTH",
     .weld_default_on = 1,
     .packet_reg = 20,                                   /* $s4: the packet being built */
