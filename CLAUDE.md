@@ -146,7 +146,7 @@ added lighting, shadows or skyboxes (they break the "same feel, no new effects" 
   `codegen_setup.*`, `CMakeLists.txt`: title config, scaffold-generated; edit by hand as evidence comes in.
 - `generated/` (gitignored): recompiled game C, produced locally from the player's own disc. Never committed,
   never hand-edited.
-- `packaging/`: release recipe (`release.toml`), kit scripts and player texts (`kit/`, `windows/`, `release/`).
+- `packaging/`: kit scripts and player texts (`kit/`, `windows/`).
 - The kit's build flavor (the cmake options of every player build) is in one file, `packaging/kit/cmake_options.txt`.
   `Build_From_Disc.cmd`, `build_from_disc.sh`, `scripts/build_kit_cache.sh`, the CI compile check in `release.yml` and
   the setup launcher's wizard (`codegen_setup.c`'s `rebuild_cmake_options_file`) all pass it to `psxrecomp_cli.py

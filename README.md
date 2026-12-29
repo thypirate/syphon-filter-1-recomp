@@ -110,18 +110,18 @@ first.
 ```text
 syphon-filter-1-recomp/
 ├── game.toml, game_options.toml   title config: disc identity, video defaults, options
-├── symbols.toml, psx_symbols.h    names of identified game routines and addresses
+├── symbols.toml                   names of identified game routines and addresses
 ├── seeds/, codegen_setup.*        recompiler inputs (function entry points)
 ├── catalog_identity.json, disc_probe.json, .recomp.json   disc identity from the scaffold's probe
 ├── mods/preloaded/                option packages, one per feature (Mods page in the launcher)
 ├── src/                           the features' code (sf1_*.c)
 ├── assets/                        the app icon and the README screenshot
-├── packaging/                     release recipe, kit scripts and player instructions
+├── packaging/                     kit scripts and player instructions
 ├── scripts/                       release, kit and test scripts (version, packaging, exe audit, boot test)
-├── docs/RELEASING.md              how a release is made and checked
+├── docs/                          RELEASING.md (how a release is made and checked), TESTING.md (test variables)
 ├── CHANGELOG.md                   changes for players, by release
 ├── .github/, .githooks/           release workflows and the pre-push test-build hook
-├── tools/                         symbol sync, app icon build (tools/icon, see assets/ICON_SOURCE.md)
+├── tools/                         app icon build (tools/icon, see assets/ICON_SOURCE.md)
 ├── psxrecomp/                     the framework (submodule: thypirate/psxrecomp fork)
 ├── recomp-ui/                     the launcher (submodule: thypirate/recomp-ui fork)
 ├── port-common/                   shared post-effect presets (submodule: thypirate/psx-port-common)

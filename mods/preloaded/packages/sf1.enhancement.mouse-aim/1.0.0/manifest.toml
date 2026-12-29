@@ -3,7 +3,7 @@ id = "sf1.enhancement.mouse-aim"
 version = "1.0.0"
 name = "Mouse Aim"
 author = "syphon-filter-1-recomp"
-description = "Turn the aim with the mouse while aiming (L1). Click to capture. Press Escape to release. SF1_MOUSE_AIM=1 (or 0) overrides it for a test run."
+description = "Turn the aim with the mouse while aiming (L1). Click to capture. Press Escape to release."
 resolver = "declarative"
 save_compatibility = "shared"
 
