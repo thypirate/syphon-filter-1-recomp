@@ -13,7 +13,7 @@ author = "syphon-filter-1-recomp"
 [distant-characters]
 
 [mouse-aim]
-description = "Turn the aim with the mouse while aiming (L1). Click to capture. Press Escape to release. SF1_MOUSE_AIM=1 (or 0) overrides it for a test run."
+description = "Turn the aim with the mouse while aiming (L1). Click to capture. Press Escape to release."
 walk_turn_option = ""
 
 [near-clip]
