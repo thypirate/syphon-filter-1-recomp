@@ -60,6 +60,8 @@ launcher.
 
 ### Changed
 
+- **The experimental Anchored and Smooth character modes are gone.** Corrected remains the default. If you used Original,
+  choose it again once under Mods > Character Geometry > Characters.
 - **No folder window after a build.** When the Windows build finishes, the game's folder no longer opens in Explorer.
   The build window still shows where the game is.
 
