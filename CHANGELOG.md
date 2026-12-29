@@ -52,6 +52,11 @@ launcher.
 - **No more broken pictures at a camera cut with Smooth Motion.** When the view jumped to another camera in the same
   place, for example after a failed mission in the museum, two in-between frames showed a torn view from between the two
   cameras. The old view now stays until the game shows the new one.
+- **Walls close to the camera no longer lose their edge with Smooth Motion.** When the camera was right beside a wall, the
+  in-between frames could leave out the part of the wall nearest to it, so a strip at the side of the picture flickered.
+  They now draw the wall up to the edge, as the game's own frames do.
+- **No more black moment at the start of the cave level.** In its opening scene, a wall that the original game never
+  draws covered the whole picture for a moment, so the scene flickered or went black. It is no longer drawn there.
 
 ### Changed
 

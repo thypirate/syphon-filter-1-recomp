@@ -1203,6 +1203,21 @@ static int s_spin_word = 1; /* render_pair: the game's own near-plane corners, s
 
 static struct { uint64_t tris, out; } s_clip;
 static uint64_t s_scr_near; /* in-between triangles drawn at the GPU's positions beside the camera */
+/* Which way a triangle faces the camera, from its homogeneous corners: only the sign matters. */
+static double facing(const P3* a, const P3* b, const P3* c) {
+    return (double)a->x * ((double)b->y * c->z - (double)b->z * c->y) -
+           (double)a->y * ((double)b->x * c->z - (double)b->z * c->x) +
+           (double)a->z * ((double)b->x * c->y - (double)b->y * c->x);
+}
+/* The depth at which an in-between triangle is cut. The GPU cuts a projected packet at depth 1, not at the projection
+ * near plane (gpu_projective_clip.h). While the camera passes through a wall, the in-between can still see the side
+ * that the game does not draw: cut at depth 1, that side covered half the screen for two in-betweens. A triangle that
+ * faces the other way than in its own game frame therefore keeps the near plane. */
+static float triangle_clip_depth(const Tri* t, const ClipV cv[3]) {
+    if (!t->sat) return t->near_z;
+    const double now = facing(&cv[0].p, &cv[1].p, &cv[2].p), own = facing(&t->p[0], &t->p[1], &t->p[2]);
+    return (now > 0) == (own > 0) ? 1.0f : t->near_z;
+}
 
 int gpu_texture_correction_enabled(void); /* gpu.h: the session's perspective-correct texturing */
 int gr_texture_filter(void); /* gpu_render.h: the renderer's texture filter (PSX_TEXTURE_FILTER_*) */
@@ -1379,8 +1394,11 @@ static uint32_t underlay(const Rec* old, const Rec* nw, double alpha, int ox, in
             cv[k].v = uv[k][1];
             vertex_color(t, k, cv[k].c);
         }
-        ClipV co[4];
-        const int nv = clip ? clip_near(cv, t->near_z, co) : 3;
+        ClipV co[12];
+        int nv = clip ? clip_near(cv, triangle_clip_depth(t, cv), co) : 3;
+        if (clip && t->sat)
+            nv = clip_box(co, nv, t->dx + ox, t->dy + y, m.clip[0] - 1.0, m.clip[2] + 2.0,
+                          m.clip[1] - 1.0, m.clip[3] + 2.0);
         if (!clip) memcpy(co, cv, sizeof cv);
         for (int q = 0; q + 2 < nv && n < cap; q++) {
             const ClipV* tv[3] = {&co[0], &co[q + 1], &co[q + 2]};
@@ -2015,7 +2033,7 @@ static int render_pair(const Rec* old, const Rec* nw, double frame_alpha, int x,
                 if (psx_gpu_triangle_oversize(vx, vy, 0, 1, 2)) continue;
             }
             if ((behind && t->gpu_clip) || t->sat || spin_clip || sg) {
-                int nv = clip_near(cv, t->near_z, co);
+                int nv = clip_near(cv, triangle_clip_depth(t, cv), co);
                 nv = clip_box(co, nv, t->dx + ox, t->dy + y, m.clip[0] - 1.0, m.clip[2] + 2.0, m.clip[1] - 1.0,
                               m.clip[3] + 2.0);
                 s_clip.tris++;
