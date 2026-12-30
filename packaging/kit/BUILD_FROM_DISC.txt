@@ -41,8 +41,9 @@ Debian/Ubuntu:
       libwayland-dev libasound2-dev libpulse-dev libudev-dev
 macOS needs the Xcode Command Line Tools (xcode-select --install);
 "brew install cmake ninja" avoids the toolchain download.
-The Windows build is the one that has been played; Linux and macOS builds
-are untested for this game.
+The Windows build is the one that has been played through. The macOS build
+was played on an Apple M1 (first mission, with an earlier version); the Linux
+build is untested for this game.
 
 Build with the script (instead of SyphonFilter.exe)
   Windows: double-click Build_From_Disc.cmd and drag your .cue into the
@@ -53,9 +54,9 @@ Build with the script (instead of SyphonFilter.exe)
              ./build_from_disc.sh "/path/to/Syphon Filter (v1.1).cue" --bios /path/to/SCPH1001.BIN
            On macOS add --app to also get a .app in release-macos/.
            If macOS blocks the script, run it as: bash build_from_disc.sh ...
-  When it is done, the game's folder (build-release\) opens with
-  SyphonFilter_Recompiled.exe selected. Without Python installed,
-  Build_From_Disc.cmd uses the one SyphonFilter.exe's setup brought.
+  When it is done, the window shows where the game is
+  (build-release\SyphonFilter_Recompiled.exe on Windows). Without Python
+  installed, Build_From_Disc.cmd uses the one SyphonFilter.exe's setup brought.
 
 The script and SyphonFilter.exe run two steps of the psxrecomp framework:
   generate  verifies the disc and recompiles the game into generated/
