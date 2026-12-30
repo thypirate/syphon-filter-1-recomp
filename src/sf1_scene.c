@@ -182,7 +182,8 @@ static void room_cam(const struct CPUState* cpu) {
     c->call = s_call;
     s_ncams++;
 }
-static void world_face(struct CPUState* cpu, uint32_t a) { /* 0x8001E60C: the flag-sum test, records in t0 t1 t2 t9 */
+/* 0x800D4BAC [0x8001E60C]: the flag-sum test, records in t0 t1 t2 t9 */
+static void world_face(struct CPUState* cpu, uint32_t a) {
     (void)a;
     if (!on()) return;
     room_cam(cpu);
@@ -215,13 +216,13 @@ static void mark_background_packet(const struct CPUState* cpu, uint32_t address)
     s_bg_marked++;
 }
 
-static void world_tri(struct CPUState* cpu, uint32_t a) { /* 0x8001E7D8: packet s3 complete */
+static void world_tri(struct CPUState* cpu, uint32_t a) { /* 0x800D4D04 [0x8001E7D8]: packet s3 complete */
     (void)a;
     if (!on()) return;
     const uint32_t p = cpu->gpr[S3];
     bind(p + 0x08, &s_face[0]); bind(p + 0x14, &s_face[1]); bind(p + 0x20, &s_face[2]);
 }
-static void world_quad(struct CPUState* cpu, uint32_t a) { /* 0x8001E958 / 0x8001E988 */
+static void world_quad(struct CPUState* cpu, uint32_t a) { /* 0x800D4E34 / 0x800D4E64 [0x8001E958 / 0x8001E988] */
     (void)a;
     if (!on()) return;
     const uint32_t p = cpu->gpr[S3];
@@ -241,7 +242,8 @@ static void actor_entry(struct CPUState* cpu, uint32_t a) {
     call_begin();
     s_actor_inst = cpu->gpr[7];
 }
-static void actor_rtpt(struct CPUState* cpu, uint32_t a) { /* 0x8001AF70 (A) / 0x8001B804 (B), addiu s7,s7,-1 */
+/* 0x800D1DAC (A) / 0x800D25EC (B) [0x8001AF70 / 0x8001B804], addiu s7,s7,-1 */
+static void actor_rtpt(struct CPUState* cpu, uint32_t a) {
     if (!on()) return;
     const uint32_t stride = a == 0x800D1DACu ? 12u : 8u;
     const uint64_t base = mix(0x41, s_actor_inst);
@@ -254,7 +256,8 @@ static void actor_rtpt(struct CPUState* cpu, uint32_t a) { /* 0x8001AF70 (A) / 0
         trail_stage(&v);
     }
 }
-static void actor_tri(struct CPUState* cpu, uint32_t a) { /* 0x8001B10C (A) / 0x8001B8CC (B), lw t6,4(t3) */
+/* 0x800D1F48 (A) / 0x800D26B4 (B) [0x8001B10C / 0x8001B8CC], lw t6,4(t3) */
+static void actor_tri(struct CPUState* cpu, uint32_t a) {
     (void)a;
     if (!on()) return;
     (void)cache_get(cpu->gpr[T3], &s_face[0]);
@@ -277,7 +280,7 @@ static void object_entry(struct CPUState* cpu, uint32_t a) {
     s_obj_model = cpu->gpr[4];
     s_obj_inst = cpu->gpr[17]; /* SF1: caller's s1 (lbu a1,0xa(s1) at 0x800CED08; SF2 s4) */
 }
-static void object_pkt(struct CPUState* cpu, uint32_t a) { /* 0x80018BA0 */
+static void object_pkt(struct CPUState* cpu, uint32_t a) { /* 0x800CF334 [0x80018BA0] */
     (void)a;
     if (!on()) return;
     const uint32_t p = cpu->gpr[S3];
@@ -322,7 +325,8 @@ void sf1_scene_sub_source(uint32_t packet, unsigned n, const uint8_t order[4]) {
 }
 
 int sf1_subdiv_corner_placed(struct CPUState* cpu, uint32_t pc, int i); /* sf1_near_clip.c */
-static void sub_call(struct CPUState* cpu, uint32_t a) { /* jal 0x8001F7C4 / 0x80020E44, a0 = source packet */
+/* jal 0x800D5B50 / 0x800D7110 [0x8001F7C4 / 0x80020E44], a0 = source packet */
+static void sub_call(struct CPUState* cpu, uint32_t a) {
     s_sub.ok = 0;
     s_sub_source = 0;
     if (!on()) return;
@@ -1872,11 +1876,11 @@ static int render_pair(const Rec* old, const Rec* nw, double frame_alpha, int x,
         const Spin* spin = spin_group(source && source->grp ? source->grp : t->grp);
         const int rebuild = spin && spin->near;
         const int original = rebuild && spin_has_original(nw, t, source);
-        /* Missing source geometry keeps the existing hold. A zero-area game packet can still carry a source
-         * polygon that turns back into view, so test the source before applying the endpoint's cull. */
         const double alpha = rebuild || spin_near(t) ? 1.0 : frame_alpha;
         /* A packet whose corners the game collapsed onto a line or a point (a hidden polygon) covers nothing on
          * the GPU, so it draws nothing in between either (its projection would still span an area). */
+        /* Missing source geometry keeps the existing hold. A zero-area game packet can still carry a source
+         * polygon that turns back into view, so test the source before applying the endpoint's cull. */
         if (t->zero && (!original || n + 14 > MAX_TRIS)) continue;
         PsxPresentationMaterial m = t->m;
         const int band = wide_w > 0 && t->band ? widened(t, w, h) : 0; /* the sides it widens to */
