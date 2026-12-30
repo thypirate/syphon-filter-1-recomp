@@ -11,6 +11,12 @@ launcher.
 
 ## [Unreleased]
 
+### Changed
+
+- **Framework updated to PSXRecomp 12a19be4.** Quitting the game no longer writes a freeze report. Reading the disc
+  right after the game pauses it now takes as long as on a console. Builds with the Vulkan renderer now follow the
+  dithering setting; OpenGL draws the same picture as before.
+
 ## [0.6.0] - 2026-12-29
 
 ### Added
