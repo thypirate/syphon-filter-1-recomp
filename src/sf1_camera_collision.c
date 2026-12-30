@@ -35,7 +35,8 @@
  * camera only runs while the HUD is on screen (HUD position word 0x8011BC98 is 0x04000400 through briefings and
  * in-engine cutscenes), so cutscene cameras keep their framing.
  * Comments below that name places (Kabul, Tokyo, the men's room, the sewer, slot numbers) are SF3's and SF2's
- * evidence for each rule; the constants are theirs, unchanged.
+ * evidence for each rule; the tuning constants (distances, margins, rates) are theirs, unchanged; the addresses are
+ * SF1's.
  * Debug server: mod_cmd sf1_camera "" (state), "0"/"1"/"2" (off/on/measure only), "l" (last updates), "v" (pivot,
  * eye, drawn eye), "m", "s"+"f<n>" (face snapshot), "t0"/"t1" (Steady), "p<units>" (pacing),
  * "k<units>" (nearest distance). */
@@ -111,14 +112,14 @@ static unsigned plan_count, plan_misses;
 static int steady;
 #define SF_CAMERA_STEADY_ENV "SF1_STEADY_CAMERA"
 #include "sf_camera_collision.h"
-/* SF2 only: the camera never comes nearer the follow pivot (the player's head) than this, unless the game's own camera
- * already is. With SF3's rules alone, backing into a wall or standing against a tree pulled the view to 0-24 units
- * from the pivot: inside the player's head, the player not drawn at all (SF2 measure-only sweep, 2026-12-11: AIRBASE,
- * AIRBASEX tree, CHINBOSS, DISCO, GULAG, GULAG2, HWAY, LABS1, SLUMS2, TRAIN, TRAIN2). At ~40 units the back of the
- * head fills the middle of the screen; nearer, the near plane cuts it away. There the wall is nearer the player than
- * any camera position outside the head, so the view eases to this floor instead of snapping to the wall (it stays
- * behind such a wall, as the original camera was; see `unclearable` in apply_camera). Debug 'k<units>' (k0 = SF3
- * behaviour), env SF1_CAMERA_MIN. */
+/* From SF2 (SF3 has no such floor): the camera never comes nearer the follow pivot (the player's head) than this,
+ * unless the game's own camera already is. With SF3's rules alone, backing into a wall or standing against a tree
+ * pulled the view to 0-24 units from the pivot: inside the player's head, the player not drawn at all (SF2
+ * measure-only sweep, 2026-12-11: AIRBASE, AIRBASEX tree, CHINBOSS, DISCO, GULAG, GULAG2, HWAY, LABS1, SLUMS2, TRAIN,
+ * TRAIN2). At ~40 units the back of the head fills the middle of the screen; nearer, the near plane cuts it away. There
+ * the wall is nearer the player than any camera position outside the head, so the view eases to this floor instead of
+ * snapping to the wall (it stays behind such a wall, as the original camera was; see `unclearable` in apply_camera).
+ * Debug 'k<units>' (k0 = SF3 behaviour), env SF1_CAMERA_MIN. */
 static double min_dist = 48.0;
 /* World-screen matrix of the frame (snapshot after 0x800CD35C builds it): view = M * world / 4096 + T. Its inverse
  * turns any renderer's view-space vertex back into the camera's world space, whatever chunk or object matrix the
