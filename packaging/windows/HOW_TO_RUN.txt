@@ -12,11 +12,12 @@ The defaults are the recommended setup: "Smooth" rendering, 16:9, Smooth
 Motion at 60 fps, in a window, camera wall collision on. Change anything in
 the launcher before you press Play; launcher settings apply on the next launch.
 
-Game menu: press F10, Ctrl+L or Select+L3 while you play. It has the display,
-graphics, sound and main game settings, and changes are saved. Some settings
-restart the game when the menu closes, and the menu says so: save first. The
-full menu needs the OpenGL renderer (the default); the other renderers show a
-smaller one. F7 opens the save states screen.
+Game menu: press F10, Ctrl+L or Select+L3 while you play. The D-pad or the left
+stick moves through it. It has the display, graphics, sound and main game
+settings, and changes are saved. Some settings restart the game when the menu
+closes, and the menu says so: save first. The full menu needs the OpenGL
+renderer (the default); the other renderers show a smaller one. F7 opens the
+save states screen.
 
 Settings (in the launcher)
 

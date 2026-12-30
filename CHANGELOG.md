@@ -11,26 +11,29 @@ launcher.
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-30
+
+### Fixed
+
+- **Quitting the game no longer writes a false freeze report.** Closing the game could leave a `psx_freeze_dump_*.json`
+  file that claimed it froze.
+- **`HOW_TO_RUN.txt` is now next to the built game after every kind of build.** Before, only `Build_From_Disc.cmd`
+  copied it into `build-release`; the setup window and `--prepare` did not.
+- **Build kits no longer hold screenshots.** The README picture and the framework's pictures of other games are left
+  out. The release check now refuses any picture that is not on its list.
+
 ### Changed
 
-- **Framework updated to PSXRecomp b0ffcf29.** Quitting the game no longer writes a freeze report. Reading the disc
-  right after the game pauses it now takes as long as on a console. Builds with the Vulkan renderer now follow the
-  dithering setting; OpenGL draws the same picture as before.
-  With the free OpenBIOS, numbers in a game's data files that are followed by
-  letters are now read correctly. **Save states made with OpenBIOS in an older build no longer load**; memory cards
-  keep working, and save states made with your own BIOS are not affected by this change.
+- **Framework updated to PSXRecomp b0ffcf29.** Disc reads right after the game pauses the disc now take as long as on a
+  console. Vulkan now follows the dithering setting; OpenGL is unchanged. With the free OpenBIOS, a number followed by
+  letters in a game's data files is now read correctly. **Save states made with OpenBIOS in an older build no longer
+  load**; memory cards still work, and save states made with your own BIOS are not affected.
 - **Smooth Motion uses the framework's own rule for closing gaps between triangles**, instead of a copy of it. The
   picture stays the same.
 - **The left stick now moves through the in-game menu**, one step per push. Before, only the D-pad did.
 - **The launcher has its own pictures of the controller and the memory card.** They replace product photos that showed
   another company's logos.
-
-### Fixed
-
-- **`HOW_TO_RUN.txt` is now next to the built game after every kind of build.** Only `Build_From_Disc.cmd` copied it into
-  `build-release`; the setup window and `--prepare` did not.
-- **Build kits no longer hold screenshots.** The README picture and the framework's pictures of other games are left out,
-  and the release check now refuses any picture that is not on its list.
+- **More of the Smooth Motion and setup code is shared with the other ports.** No change in play.
 
 ## [0.6.0] - 2026-12-29
 
