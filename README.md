@@ -121,7 +121,6 @@ syphon-filter-1-recomp/
 ├── docs/                          RELEASING.md (how a release is made and checked), TESTING.md (test variables)
 ├── CHANGELOG.md                   changes for players, by release
 ├── .github/, .githooks/           release workflows and the pre-push test-build hook
-├── tools/                         app icon build (tools/icon, see assets/ICON_SOURCE.md)
 ├── psxrecomp/                     the framework (submodule: thypirate/psxrecomp fork)
 ├── recomp-ui/                     the launcher (submodule: thypirate/recomp-ui fork)
 ├── port-common/                   shared post-effect presets (submodule: thypirate/psx-port-common)
