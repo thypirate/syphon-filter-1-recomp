@@ -18,10 +18,10 @@ Static recompilation of **Syphon Filter** (USA v1.1, SCUS-94240) built on
 # Status
 
 - **Playable from start to finish**: all 20 campaign levels, from the first mission to the ending.
-- **Boots** both ways the framework offers (its fast high-level BIOS path and a full boot through a real SCPH-1001
-  BIOS), reaches the title screen and the attract demo, and plays the typed briefings and the mission movies.
-- **Native code**: the boot executable is recompiled in full, and the overlays are compiled to native code too. In
-  a run through all 20 levels nothing was left to the interpreter.
+- **Boots** through the fast high-level BIOS path or a full boot with a real SCPH-1001 BIOS. It reaches the title
+  screen and the attract demo, and plays the typed briefings and the mission movies.
+- **Native code**: the boot executable is recompiled in full, and the overlays are compiled to native code too. In a
+  run through all 20 levels, nothing was left to the interpreter.
 - **Controller**: DualShock analog stick. Save states work.
 - **Disc check**: USA v1.1 (SCUS-94240). The build checks the dump's checksum and refuses other versions.
 - **Released**: [v0.6.1](../../releases/tag/v0.6.1), build kits for Windows, Linux and macOS.
@@ -29,17 +29,17 @@ Static recompilation of **Syphon Filter** (USA v1.1, SCUS-94240) built on
 # Features
 
 The features of the [Syphon Filter 2](https://github.com/thypirate/syphon-filter-2-recomp) and
-[Syphon Filter 3](https://github.com/thypirate/syphon-filter-3-recomp) ports. You set them in the game's launcher, and
-most of them in the in-game menu too:
+[Syphon Filter 3](https://github.com/thypirate/syphon-filter-3-recomp) ports. You set them in the launcher, and most
+of them in the in-game menu too:
 
 - **High resolution**, windowed or fullscreen.
-- **Widescreen up to 21:9** in gameplay (16:9 by default). Story movies fill the width of the screen.
+- **Widescreen up to 21:9** in gameplay (16:9 by default). Story movies fill the screen width.
 - **60 fps Smooth Motion**: gameplay looks like 60 fps, while the game runs at its original speed.
 - **Smooth graphics**: no more PS1 wobble or warped textures.
 - **Smarter camera**: it no longer looks through walls, and walls and floors next to it stay drawn.
 - **Look settings**: stable texture filtering, fine dither, a polish shader and cleaner movies.
-- **In-game menu** in the game's own style (F10, Ctrl+L or Select+L3): display, graphics, audio, game and system
-  pages. The full menu needs the OpenGL renderer; other renderers keep the small menu.
+- **In-game menu** in the game's style (F10, Ctrl+L or Select+L3): display, graphics, audio, game and system
+  pages. The full menu needs OpenGL; other renderers keep the small menu.
 - **Right-stick camera**, optional.
 - **Mouse aim and remappable controls**, both optional.
 
@@ -59,31 +59,30 @@ You need:
 - **Recommended: an SCPH-1001 BIOS** dumped from your own console. Without one, the bundled
   [OpenBIOS](https://github.com/grumpycoders/pcsx-redux) (a free PS1 BIOS) is used.
 
-- Windows 10 or later (64-bit) and about 3 GB of free disk space. There are also Linux and macOS kits.
-  The macOS kit was played on an Apple M1 (first mission, with an earlier version); the Linux kit is untested for
-  this game.
+- Windows 10 or later (64-bit) and about 3 GB of free disk space. Linux and macOS kits are also available. The macOS
+  kit was played on an Apple M1 (first mission, with an earlier version); the Linux kit is untested for this game.
 
-Get the newest build kit from the [Releases](../../releases) page (on Windows,
+Get the newest build kit from the [Releases](../../releases) page (Windows:
 `SyphonFilter-vX.Y.Z-windows-x64-build-kit.zip`). A kit is not the game: it is the source plus a launcher that builds
-the game on your computer from your own disc. A kit holds no game code, disc data or Sony BIOS.
+the game on your computer from your own disc. It holds no game code, disc data or Sony BIOS.
 
 1. Extract the kit to a short folder, such as `C:\SF1`.
-2. Double-click **`SyphonFilter.exe`**. The first time, it downloads the build tools once (about 200 MB, with their
-   own Python).
-3. Press **Browse** and pick your disc's `.cue` file. A BIOS is optional.
-4. Press **Generate & rebuild**. It checks the disc and builds the game in a few minutes, then starts it.
+2. Double-click **`SyphonFilter.exe`**. The first start downloads the build tools once (about 200 MB, with their own
+   Python).
+3. Press **Browse** and choose your disc's `.cue` file. A BIOS is optional.
+4. Press **Generate & rebuild**. It checks the disc, builds the game in a few minutes, then starts it.
 5. To play again, double-click `SyphonFilter.exe`.
 
-A disc that is not the expected dump stops the build and changes nothing. `Build_From_Disc.cmd` in the kit does the
-same build from a console window (it needs Python, or uses the one the setup installed). `BUILD_FROM_DISC.txt` in
-the kit has the details, and the Linux and macOS steps.
+A disc that is not the expected dump stops the build and changes nothing. `Build_From_Disc.cmd` in the kit runs the
+same build from a console window. It needs Python, or uses the one the setup installed. `BUILD_FROM_DISC.txt` has the
+details and the Linux and macOS steps.
 
 # Report a bug
 
 Found a bug? [Open a bug report](https://github.com/thypirate/syphon-filter-1-recomp/issues/new?template=bug_report.yml).
-The form asks for the kit version, your system, your settings and where in the game it happened. A screenshot, a
-short video or a save state helps most. If the game crashed or froze, also attach `psx_last_run_report.json` from
-the kit folder or its `build-release` folder (it holds folder paths, so replace your user name in it first).
+The form asks for your kit version, system, settings and where in the game it happened. A screenshot, short video or
+save state helps most. For a crash or freeze, also attach `psx_last_run_report.json` from the kit folder or its
+`build-release` folder. It holds folder paths, so replace your user name in it first.
 
 # Build from source
 
