@@ -11,18 +11,22 @@ launcher.
 
 ## [Unreleased]
 
+## [0.6.2] - 2027-01-02
+
 ### Fixed
 
 - **Vulkan: changing the aspect ratio during play can no longer hang the game** or upset the graphics driver. After a
-  serious graphics error, the picture now stops while the game keeps running, instead of a crash. Only builds made with
-  the Vulkan SDK installed have the Vulkan renderer. OpenGL, the default, never had this fault.
+  serious graphics error, the picture stops while the game keeps running instead of crashing. Only builds made with the
+  Vulkan SDK have the Vulkan renderer. OpenGL is the default and never had this fault.
 
 ### Changed
 
-- **Framework updated to PSXRecomp 2dd5406b.** Smooth Motion now also works with the Vulkan renderer, but it can skip
-  many in-between pictures in heavy scenes. OpenGL, the default, is unchanged and stays the best choice. Only builds
-  made with the Vulkan SDK installed have the Vulkan renderer. In testing, an earlier build crashed once inside AMD's
-  Vulkan driver. The fix above may have removed the cause, but this is not proven.
+- **Framework updated to PSXRecomp 2dd5406b.** Smooth Motion now works with Vulkan, but it can skip many in-between
+  pictures in heavy scenes. OpenGL is unchanged, remains the default, and stays the best choice. Only builds made with
+  the Vulkan SDK have the Vulkan renderer. An earlier build crashed once inside AMD's Vulkan driver. The fix may have
+  removed the cause, but this is not proven.
+- **The kit holds `.decompbuddy.json` for the Decomp Buddy app**: it has the name, description and installation steps.
+  The game does not use it.
 
 ## [0.6.1] - 2026-12-30
 

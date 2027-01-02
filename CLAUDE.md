@@ -26,9 +26,9 @@ characters, analog stick, right-stick camera and mouse aim. The README shows the
 gameplay screenshot, no official art. v0.1.0 released 2026-12-15 (build kits; the macOS kit was published without its
 Mac test build, `skip_macos_verify`). v0.1.1 released 2026-12-17 (near walls drawn whole, PARK fog in every Smooth
 Motion frame). v0.1.2 released 2026-12-19 (sniper scope with Smooth Motion). v0.5.0 followed on 2026-12-23, v0.6.0 (the
-in-game menu, Smooth Motion fixes) and v0.6.1 (a framework update, small fixes) on 2026-12-30 (`CHANGELOG.md`). The
-`VERSION` file holds the version. The game is playable from start to finish (owner, 2026-12-19). Next steps: `plan.md`
-(local) and the newest "Session handoff" in `scratchpad.md` (local).
+in-game menu, Smooth Motion fixes) and v0.6.1 (a framework update, small fixes) on 2026-12-30, and v0.6.2 (a
+framework update) on 2027-01-02 (`CHANGELOG.md`). The `VERSION` file holds the version. The game is playable from
+start to finish (owner, 2026-12-19). Next steps: `plan.md` (local) and the newest "Session handoff" in `scratchpad.md` (local).
 
 ## Windows build (primary)
 
