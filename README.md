@@ -42,6 +42,9 @@ of them in the in-game menu too:
   pages. The full menu needs OpenGL; other renderers keep the small menu.
 - **Right-stick camera**, optional.
 - **Mouse aim and remappable controls**, both optional.
+- **Notice of a new version** in the launcher. The launcher tells you when a new version is out. It asks GitHub at most
+  once a day and downloads nothing. GitHub sees your internet address, as with every visit. You can turn it
+  off under Settings, General.
 
 |           |             |
 | --------- | ----------- |
